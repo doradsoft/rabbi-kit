@@ -1,0 +1,31 @@
+{
+  "rootDomain": "harav.fans",
+  "mediaDomain": "media.harav.fans",
+  "nginxHost": "<NGINX_HOST_IP>",
+  "sitesRoot": "/var/www/rabbis",
+  "keepReleases": 2,
+  "tenants": [
+    {
+      "id": "barhaim",
+      "host": "barhaim.harav.fans",
+      "displayName": {
+        "he": "הרב בר חיים",
+        "en": "Rabbi Bar Haim"
+      },
+      "defaultLocale": "he",
+      "locales": ["he", "en"],
+      "status": "preparing"
+    },
+    {
+      "id": "lior",
+      "host": "lior.harav.fans",
+      "displayName": {
+        "he": "הרב ליאור",
+        "en": "Rabbi Lior"
+      },
+      "defaultLocale": "he",
+      "locales": ["he", "en"],
+      "status": "preparing"
+    }
+  ]
+}
