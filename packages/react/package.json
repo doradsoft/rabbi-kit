@@ -1,0 +1,31 @@
+{
+  "name": "@rabbi-kit/react",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@rabbi-kit/core": "workspace:*",
+    "lucide-react": "1.97.0",
+    "@fontsource-variable/rubik": "6.0.0",
+    "@fontsource-variable/heebo": "6.0.0",
+    "@fontsource-variable/archivo": "6.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

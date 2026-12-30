@@ -11,6 +11,7 @@ out/
 storybook-static/
 cdk.out/
 *.tsbuildinfo
+next-env.d.ts
 
 # Environment & secrets
 .env

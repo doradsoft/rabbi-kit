@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+infra/
+**/next-env.d.ts
+**/.next/
+**/out/
+**/dist/
+**/storybook-static/
+**/.turbo/
