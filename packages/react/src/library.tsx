@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { matches, type Locale, type Resource } from "@rabbi-kit/core";
+import { Seal } from "./art";
 import { type Edition, labels, sections } from "./types";
 
 const icons = {
@@ -20,14 +21,22 @@ const icons = {
   listen: Headphones,
   qa: MessagesSquare,
 };
+const formatNames = {
+  watch: { he: "שיעור", en: "Lesson" },
+  read: { he: "מאמר", en: "Article" },
+  listen: { he: "הקלטה", en: "Recording" },
+  qa: labels.qa,
+};
 type Item = { edition: Edition; resource: Resource };
 
 export function ResourceList({
   items,
   locale,
   play,
+  showAuthor = true,
 }: {
   items: Item[];
+  showAuthor?: boolean;
   locale: Locale;
   play: (resource: Resource) => void;
 }) {
@@ -62,7 +71,10 @@ export function ResourceList({
               <span>
                 <strong>{resource.title[locale]}</strong>
                 <small>
-                  {edition.rabbi.name[locale]} ·{" "}
+                  {showAuthor
+                    ? edition.rabbi.name[locale]
+                    : formatNames[resource.format][locale]}
+                  {" · "}
                   {resource.section &&
                     sections[resource.section][locale] + " · "}
                   <bdi>{resource.source}</bdi>
@@ -177,11 +189,13 @@ export function Library({
     setFilter("all");
   };
   return (
-    <section
-      id={editions.length === 1 ? "library" : undefined}
-      className="rk-library"
-    >
-      <h2>{he ? "בית המדרש" : "Study library"}</h2>
+    <section id={!focusSearch ? "library" : undefined} className="rk-library">
+      <h2>
+        {!focusSearch && editions.length === 1 && (
+          <Seal theme={editions[0].theme} />
+        )}
+        {he ? "בית המדרש" : "Study library"}
+      </h2>
       <div className="rk-field">
         <Search aria-hidden size={21} />
         <input
@@ -239,7 +253,12 @@ export function Library({
           </a>
         ))}
       {results.length ? (
-        <ResourceList items={results} locale={locale} play={play} />
+        <ResourceList
+          items={results}
+          locale={locale}
+          play={play}
+          showAuthor={editions.length > 1}
+        />
       ) : (
         <div className="rk-empty">
           <p>{he ? "לא נמצאו תוצאות מתאימות" : "No matching resources"}</p>

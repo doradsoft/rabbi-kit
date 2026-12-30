@@ -18,8 +18,8 @@ function routes(locale: "he" | "en", story = "") {
     languageUrl,
     urls: {
       hub: route(locale === "he" ? "hebrew" : "english"),
-      barhaim: route("optics" + suffix),
-      lior: route("hebron" + suffix),
+      barhaim: route("orchard" + suffix),
+      lior: route("woodcut" + suffix),
     },
   };
 }
@@ -36,15 +36,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Hebrew: Story = {};
 export const English: Story = { args: routes("en") };
-export const Optics: Story = {
-  args: { current: "barhaim", ...routes("he", "optics") },
+export const Orchard: Story = {
+  args: { current: "barhaim", ...routes("he", "orchard") },
 };
-export const Hebron: Story = {
-  args: { current: "lior", ...routes("he", "hebron") },
+export const Woodcut: Story = {
+  args: { current: "lior", ...routes("he", "woodcut") },
 };
-export const OpticsEnglish: Story = {
-  args: { current: "barhaim", ...routes("en", "optics") },
+export const OrchardEnglish: Story = {
+  args: { current: "barhaim", ...routes("en", "orchard") },
 };
-export const HebronEnglish: Story = {
-  args: { current: "lior", ...routes("en", "hebron") },
+export const WoodcutEnglish: Story = {
+  args: { current: "lior", ...routes("en", "woodcut") },
 };

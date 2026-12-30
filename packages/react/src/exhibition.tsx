@@ -5,14 +5,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Globe,
-  LibraryBig,
+  Menu,
   Moon,
   Search,
   Sun,
   X,
 } from "lucide-react";
-import { hebrewDate, type Locale, type Resource } from "@rabbi-kit/core";
-import { Brand, Hebron, Optics } from "./art";
+import type { Locale, Resource } from "@rabbi-kit/core";
+import { Brand, Seal } from "./art";
 import { Library, Video } from "./library";
 import { Profile } from "./profile";
 import type { DirectoryProps, Edition } from "./types";
@@ -22,13 +22,11 @@ function Sheet({
   close,
   title,
   label,
-  back,
 }: {
   children: ReactNode;
   close: () => void;
   title: string;
   label: string;
-  back?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -56,12 +54,25 @@ function Sheet({
       }}
     >
       <div className="rk-sheet-body">
-        <button className="rk-close" onClick={close} aria-label={back || label}>
-          {back || <X aria-hidden />}
+        <button className="rk-close" onClick={close} aria-label={label}>
+          <X aria-hidden />
         </button>
         {children}
       </div>
     </dialog>
+  );
+}
+
+function Language({
+  locale,
+  languageUrl,
+}: Pick<DirectoryProps, "locale" | "languageUrl">) {
+  const he = locale === "he";
+  return (
+    <a className="rk-lang" href={languageUrl} lang={he ? "en" : "he"}>
+      <Globe size={18} aria-hidden />
+      {he ? "English" : "עברית"}
+    </a>
   );
 }
 
@@ -74,7 +85,7 @@ function Cover({
   locale: Locale;
   url: string;
 }) {
-  const { theme, prefix, headline, rabbi, book } = edition;
+  const { theme, prefix, headline, rabbi, book, art } = edition;
   const he = locale === "he";
   const Arrow = he ? ArrowLeft : ArrowRight;
   return (
@@ -84,39 +95,187 @@ function Cover({
       data-theme={theme}
       aria-label={rabbi.name[locale]}
     >
-      {theme === "optics" ? <Optics /> : <Hebron />}
-      <img
-        className="rk-face"
-        alt=""
-        fetchPriority="high"
-        width={1254}
-        height={1254}
-        src={rabbi.portrait}
-      />
+      <picture>
+        <source
+          media="(max-width:720px) and (min-aspect-ratio: 4/5)"
+          srcSet={art.panorama}
+        />
+        <img alt="" fetchPriority="high" src={art.cover} />
+      </picture>
       <div className="rk-title" dir={he ? "rtl" : "ltr"}>
         <h2>
           <span>{prefix[locale]}</span> {headline[locale]}
         </h2>
         <p>
-          {rabbi.location[locale]} <i /> {book[locale]}
+          {book[locale]} <i /> {rabbi.location[locale]}
         </p>
         <span className="rk-cta">
-          {he ? "כניסה לאתר" : "Enter site"} <Arrow aria-hidden size={22} />
+          {he ? "כניסה לאתר" : "Enter site"} <Arrow aria-hidden size={21} />
         </span>
       </div>
     </a>
   );
 }
 
-function Today({ locale }: { locale: Locale }) {
-  const [date, setDate] = useState("");
+function StudySite({
+  active,
+  locale,
+  languageUrl,
+  urls,
+}: { active: Edition } & Omit<DirectoryProps, "editions">) {
+  const he = locale === "he";
+  const orchard = active.theme === "orchard";
+  const [night, setNight] = useState(false);
+  const [sheet, setSheet] = useState<"menu" | "search" | "reflection">();
+  const [video, setVideo] = useState<Resource>();
+  const close = () => setSheet(undefined);
+  const searchLabel = he ? "חיפוש" : "Search";
+  const menuLabel = he ? "תפריט" : "Menu";
+  const closeLabel = he ? "סגירה" : "Close";
+  const feature = active.rabbi.resources.find(
+    (r) => r.id === active.features[0],
+  );
   useEffect(() => {
-    const update = () => setDate(hebrewDate(new Date(), locale));
-    update();
-    const id = setInterval(update, 60_000);
-    return () => clearInterval(id);
-  }, [locale]);
-  return <small>{date}</small>;
+    function keydown(event: KeyboardEvent) {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        (event.code === "KeyK" || event.key.toLowerCase() === "k")
+      ) {
+        event.preventDefault();
+        setVideo(undefined);
+        setSheet("search");
+      }
+    }
+    document.addEventListener("keydown", keydown);
+    return () => document.removeEventListener("keydown", keydown);
+  }, []);
+  const links = (
+    <>
+      <a onClick={close} href="#selections">
+        {orchard
+          ? he
+            ? "משולחן הרב"
+            : "Selections"
+          : he
+            ? "שאלות ותשובות"
+            : "Responsa"}
+      </a>
+      {!orchard && (
+        <a onClick={close} href="#land">
+          {he ? "ארץ ישראל" : "Land of Israel"}
+        </a>
+      )}
+      <a onClick={close} href="#library">
+        {he ? "שיעורים ומאמרים" : "Study library"}
+      </a>
+      <a onClick={close} href="#about">
+        {he ? "על הרב" : "About"}
+      </a>
+    </>
+  );
+  return (
+    <div
+      className="rk rk-site"
+      data-theme={active.theme}
+      data-night={night}
+      dir={he ? "rtl" : "ltr"}
+      lang={locale}
+    >
+      <header className="rk-mast">
+        <a className="rk-sign" href="#top">
+          <Seal theme={active.theme} />
+          {active.book[locale]}
+        </a>
+        <nav aria-label={menuLabel}>{links}</nav>
+        <div className="rk-tools">
+          <button
+            onClick={() => setSheet("search")}
+            aria-haspopup="dialog"
+            aria-label={searchLabel}
+          >
+            <Search size={21} />
+          </button>
+          <button
+            aria-label={he ? "מצב לילה" : "Night mode"}
+            aria-pressed={night}
+            onClick={() => setNight(!night)}
+          >
+            {night ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <Language locale={locale} languageUrl={languageUrl} />
+          <button
+            className="rk-menu"
+            aria-haspopup="dialog"
+            onClick={() => setSheet("menu")}
+            aria-label={menuLabel}
+          >
+            <Menu size={24} />
+          </button>
+        </div>
+      </header>
+      <Profile
+        edition={active}
+        locale={locale}
+        play={setVideo}
+        urls={urls}
+        reflect={() => setSheet("reflection")}
+      />
+      {sheet && (
+        <Sheet
+          key={sheet}
+          title={
+            sheet === "menu"
+              ? menuLabel
+              : sheet === "search"
+                ? searchLabel
+                : feature!.title[locale]
+          }
+          label={closeLabel}
+          close={close}
+        >
+          {sheet === "menu" ? (
+            <nav className="rk-nav" aria-label={menuLabel}>
+              <h2>{active.book[locale]}</h2>
+              {links}
+              <a href={urls.hub}>{he ? "לכל הרבנים" : "All rabbis"}</a>
+            </nav>
+          ) : sheet === "search" ? (
+            <Library
+              locale={locale}
+              editions={[active]}
+              play={setVideo}
+              urls={urls}
+              focusSearch
+            />
+          ) : (
+            active.reflection &&
+            feature && (
+              <article className="rk-reflection">
+                <small>{active.reflection.reference[locale]}</small>
+                <h2>{feature.title[locale]}</h2>
+                <p>{active.reflection.text[locale]}</p>
+                <a href={feature.href} target="_blank" rel="noreferrer">
+                  {he
+                    ? "על פי סקירת הרב יואל קטן לספר ״הגיון לבב״"
+                    : "Based on Rabbi Yoel Katan’s review of Hegyon Levav"}{" "}
+                  ↗
+                </a>
+              </article>
+            )
+          )}
+        </Sheet>
+      )}
+      {video && (
+        <Sheet
+          title={video.title[locale]}
+          label={sheet ? (he ? "חזרה לתוצאות" : "Back to results") : closeLabel}
+          close={() => setVideo(undefined)}
+        >
+          <Video resource={video} locale={locale} />
+        </Sheet>
+      )}
+    </div>
+  );
 }
 
 export function Exhibition({
@@ -126,159 +285,38 @@ export function Exhibition({
   languageUrl,
   current,
 }: DirectoryProps) {
-  const he = locale === "he";
   const active = editions.find((e) => e.rabbi.id === current);
-  const [night, setNight] = useState(false);
-  const [sheet, setSheet] = useState<"menu" | "search" | "lessons">();
-  const [video, setVideo] = useState<Resource>();
-  const searchLabel = he
-    ? "חיפוש רב, שיעור או שאלה…"
-    : "Find a rabbi, lesson or question…";
-  const menuLabel = he ? "תפריט" : "Menu";
-  const openSearch = () => setSheet("search");
-  useEffect(() => {
-    function keydown(event: KeyboardEvent) {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        (event.code === "KeyK" || event.key.toLowerCase() === "k")
-      ) {
-        event.preventDefault();
-        setVideo(undefined);
-        openSearch();
-      }
-    }
-    document.addEventListener("keydown", keydown);
-    return () => document.removeEventListener("keydown", keydown);
-  }, []);
+  if (active)
+    return (
+      <StudySite
+        active={active}
+        locale={locale}
+        languageUrl={languageUrl}
+        urls={urls}
+      />
+    );
   return (
     <div
-      className={active ? "rk rk-site" : "rk rk-hub"}
-      data-theme={active?.theme}
-      data-night={night}
-      dir={he ? "rtl" : "ltr"}
+      className="rk rk-hub"
+      dir={locale === "he" ? "rtl" : "ltr"}
       lang={locale}
     >
-      <header className="rk-top">
-        <div className="rk-actions">
-          <button
-            onClick={() => setSheet("menu")}
-            aria-label={menuLabel}
-            aria-haspopup="dialog"
-          >
-            <span className="rk-menu-icon" />
-            <span>{menuLabel}</span>
-          </button>
-          {active && (
-            <button onClick={openSearch} aria-label={he ? "חיפוש" : "Search"}>
-              <Search size={20} />
-            </button>
-          )}
-        </div>
-        {active ? (
-          <a className="rk-home" href={urls.hub}>
-            <Brand />
-          </a>
-        ) : (
-          <h1>
-            <Brand />
-          </h1>
-        )}
-        <div className="rk-actions">
-          {active && (
-            <button
-              aria-label={he ? "מצב לילה" : "Night mode"}
-              aria-pressed={night}
-              onClick={() => setNight(!night)}
-            >
-              {night ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-          )}
-          <a href={languageUrl} lang={he ? "en" : "he"}>
-            <Globe size={18} aria-hidden />
-            {he ? "English" : "עברית"}
-          </a>
-        </div>
+      <header>
+        <h1>
+          <Brand />
+        </h1>
+        <Language locale={locale} languageUrl={languageUrl} />
       </header>
-      {active ? (
-        <Profile edition={active} locale={locale} play={setVideo} urls={urls} />
-      ) : (
-        <main className="rk-spread">
-          {editions.map((edition) => (
-            <Cover
-              key={edition.rabbi.id}
-              edition={edition}
-              locale={locale}
-              url={urls[edition.rabbi.id]}
-            />
-          ))}
-          <div className="rk-dock">
-            <button
-              className="rk-search"
-              onClick={openSearch}
-              aria-haspopup="dialog"
-            >
-              <Search aria-hidden size={23} />
-              <span>{searchLabel}</span>
-              <kbd dir="ltr">Ctrl K</kbd>
-            </button>
-            <button
-              className="rk-all"
-              onClick={() => setSheet("lessons")}
-              aria-haspopup="dialog"
-            >
-              <LibraryBig aria-hidden size={21} />
-              {he ? "כל השיעורים" : "Lessons"}
-            </button>
-          </div>
-        </main>
-      )}
-      {sheet && (
-        <Sheet
-          key={sheet}
-          title={
-            sheet === "menu" ? menuLabel : he ? "בית המדרש" : "Study library"
-          }
-          label={he ? "סגירה" : "Close"}
-          close={() => setSheet(undefined)}
-        >
-          {sheet === "menu" ? (
-            <nav className="rk-nav" aria-label={menuLabel}>
-              <Today locale={locale} />
-              <h2>{he ? "אתרי הרבנים" : "Rabbi sites"}</h2>
-              {active && <a href={urls.hub}>{he ? "עמוד הבית" : "Home"}</a>}
-              {editions.map(({ rabbi, theme }) => (
-                <a key={rabbi.id} data-theme={theme} href={urls[rabbi.id]}>
-                  <i />
-                  {rabbi.name[locale]}
-                </a>
-              ))}
-              <button onClick={openSearch}>
-                <Search size={22} />
-                {he ? "חיפוש בבית המדרש" : "Search the library"}
-              </button>
-            </nav>
-          ) : (
-            <Library
-              locale={locale}
-              editions={editions}
-              play={setVideo}
-              urls={urls}
-              initialFilter={sheet === "lessons" ? "watch" : "all"}
-              focusSearch={sheet === "search"}
-            />
-          )}
-        </Sheet>
-      )}
-      {video && (
-        <Sheet
-          title={video.title[locale]}
-          label={he ? "סגירה" : "Close"}
-          back={sheet ? (he ? "חזרה לתוצאות" : "Back to results") : undefined}
-          close={() => setVideo(undefined)}
-        >
-          <Video resource={video} locale={locale} />
-        </Sheet>
-      )}
+      <main className="rk-spread">
+        {editions.map((edition) => (
+          <Cover
+            key={edition.rabbi.id}
+            edition={edition}
+            locale={locale}
+            url={urls[edition.rabbi.id]}
+          />
+        ))}
+      </main>
     </div>
   );
 }

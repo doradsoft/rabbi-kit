@@ -1,96 +1,4 @@
-// The two plates share a horizon. On the right the curves converge into a
-// beam, on the left they trace a stepped arcade.
-export function Optics() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="rk-art"
-      viewBox="0 0 800 900"
-      preserveAspectRatio="none"
-      fill="none"
-    >
-      <defs>
-        <pattern
-          id="rk-grid"
-          width="80"
-          height="80"
-          patternUnits="userSpaceOnUse"
-        >
-          <path d="M80 0H0V80" stroke="currentColor" opacity=".17" />
-          <path
-            d="M0 5V0H5M75 0h5v5M80 75v5h-5M5 80H0v-5"
-            stroke="currentColor"
-            opacity=".36"
-          />
-        </pattern>
-      </defs>
-      <rect width="800" height="900" fill="url(#rk-grid)" />
-      <g className="rk-light">
-        <g className="rk-rays" stroke="currentColor">
-          {Array.from({ length: 25 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-120 ${70 + i * 11} Q ${385 + i * 9} ${940 - i * 16} 915 ${435 + i * 18}`}
-              opacity={0.78 - i * 0.019}
-            />
-          ))}
-        </g>
-        <path
-          className="rk-beam"
-          d="M-40 190 860 743"
-          strokeWidth="2"
-          stroke="white"
-        />
-        <g fill="white">
-          <circle cx="160" cy="313" r="4" />
-          <circle cx="640" cy="608" r="4" />
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-export function Hebron() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="rk-art"
-      viewBox="0 0 800 900"
-      preserveAspectRatio="none"
-      fill="none"
-    >
-      <path
-        d="M-100 950V732a282 282 0 0 1 564 0v218Z"
-        fill="#870e0b"
-        opacity=".32"
-      />
-      <path
-        d="M-90 900V780a196 196 0 0 1 392 0v120Z"
-        fill="#650604"
-        opacity=".38"
-      />
-      <g className="rk-arches" stroke="currentColor" strokeWidth="1.25">
-        {Array.from({ length: 20 }, (_, i) => {
-          const r = 123 + i * 12;
-          return (
-            <path
-              key={i}
-              opacity={0.83 - i * 0.033}
-              d={`M${87 - r} 905V760a${r} ${r} 0 1 1 ${r * 2} 0v145`}
-            />
-          );
-        })}
-      </g>
-      <path d="M390 0 800 368V0Z" fill="#9b1008" opacity=".34" />
-      <path d="M800 277 498 0h-74l376 344Z" fill="#ff9984" opacity=".2" />
-      <path
-        d="M547 0 800 231M572 0 800 209M597 0 800 187M622 0 800 165M647 0 800 143"
-        stroke="currentColor"
-        opacity=".42"
-      />
-    </svg>
-  );
-}
+import type { Edition } from "./types";
 
 export function Brand() {
   return (
@@ -101,5 +9,53 @@ export function Brand() {
       </svg>
       harav.fans
     </span>
+  );
+}
+
+export function Seal({ theme }: { theme: Edition["theme"] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="rk-seal"
+      viewBox="0 0 80 68"
+      fill="currentColor"
+    >
+      {theme === "orchard" ? (
+        <>
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          >
+            <path d="M40 53V16m0 26Q37 31 21 25m19 12Q42 27 58 21" />
+            <path d="M40 57C31 49 22 45 9 45v11q15-2 31 7 16-9 31-7V45Q53 44 40 57Z" />
+            <path d="M3 50v11q20-1 37 5 17-6 37-5V50" />
+          </g>
+          <path d="M40 2q-10 12 0 19Q50 12 40 2M14 13q0 13 13 13Q27 15 14 13m52-5Q52 9 53 22 65 22 66 8M25 6q-2 13 10 18 2-14-10-18m27-2Q41 9 45 21q10-5 7-17M8 29q7 12 21 6Q21 26 8 29m64-4q-9-3-20 6 15 5 20-6M25 38q2 10 12 11-2-11-12-11m32-4q-13 0-13 13 10-3 13-13" />
+        </>
+      ) : (
+        <>
+          <path
+            d="m7 15 6-3v27l11-4V22l30-9v14l11-4V9l6-2v44L7 61zm10 25v12l3-1V39zm10-3v12l3-1V36zm10-3v13l3-1V33zm10-3v14l3-1V30zm10-3v15l3-1V27z"
+            fillRule="evenodd"
+          />
+          <path d="M6 12 9 5l5 4zm58-6 3-6 5 4zM1 65l78-14v5L1 68z" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function Flourish() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="rk-flourish"
+      viewBox="0 0 220 26"
+      fill="currentColor"
+    >
+      <path d="M0 13 93 12v2zm220 0-93-1v2zM110 1q-9 7 0 14 9-7 0-14m0 24q-6-5 0-9 6 4 0 9M95 6q0 11 12 10Q106 8 95 6m30 0q0 11-12 10 1-8 12-10" />
+    </svg>
   );
 }

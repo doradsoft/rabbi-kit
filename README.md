@@ -23,9 +23,9 @@ Open [the directory](http://localhost:3000/), [Rabbi Bar Haim](http://localhost:
 
 ## Edit and verify
 
-- [Catalog](apps/site/catalog.ts) defines the two editions, bilingual labels and public sources. Only add publishable metadata. The directory and search share the catalog. Videos load in a privacy-enhanced YouTube embed on selection. Articles and responsa open on the original sites.
+- [Catalog](apps/site/catalog.ts) defines the two editions, bilingual labels and public sources. Only add publishable metadata. The landing page pairs two illustrated covers. Each study site has its own library, search, and featured material. Videos load in a privacy-enhanced YouTube embed on selection. Articles and responsa open on the original sites.
 - [Core](packages/core/src/index.ts) validates resources and lesson formats, normalizes search terms and formats Jerusalem civil dates in the Hebrew calendar.
-- [React](packages/react/src/index.ts) exports the directory, profile, library and responsa components. Import `@rabbi-kit/react/styles.css` once. Set `--rk-blue`, `--rk-red`, `--rk-paper` and `--rk-ink` on a scoped `.rk` selector to customize the theme.
+- [React](packages/react/src/index.ts) exports the directory, profile, library and responsa components. Import `@rabbi-kit/react/styles.css` once. The orchard edition uses painted selections and the woodcut edition has a four-part responsa index. Each edition sets `--rk-primary`, `--rk-paper`, and `--rk-ink` within its own theme.
 - Run `pnpm typecheck`, `pnpm test` and `pnpm build`. The build verifies pre-rendered names, languages, navigation, local assets and canonical URLs. The preview export is in `apps/site/out/`.
 
 ## Static releases

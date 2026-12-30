@@ -100,10 +100,13 @@ importers:
       '@fontsource-variable/archivo':
         specifier: 6.0.1
         version: 6.0.1
+      '@fontsource-variable/frank-ruhl-libre':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/heebo':
         specifier: 6.0.0
         version: 6.0.0
-      '@fontsource-variable/rubik':
+      '@fontsource/suez-one':
         specifier: 6.0.0
         version: 6.0.0
       '@rabbi-kit/core':
@@ -305,11 +308,14 @@ packages:
   '@fontsource-variable/archivo@6.0.1':
     resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
+  '@fontsource-variable/frank-ruhl-libre@6.0.0':
+    resolution: {integrity: sha512-oZhb7IQsRW2Fi9WREsIq8JIm9AKJtZbqC3BxLk5//wvri6/p6E21y//l2cflzazbrHYeOJ2aU/KPLzJfGTJSmQ==}
+
   '@fontsource-variable/heebo@6.0.0':
     resolution: {integrity: sha512-puqwbMRa331HCajkDlVg2HPaM66NSTUlCGJ7ID7cDk3g2UTWaEVPgiUosPFUXwjGNrS6cqhblnLb5+rm83rQgw==}
 
-  '@fontsource-variable/rubik@6.0.0':
-    resolution: {integrity: sha512-qw1Pky8ivv3Gj7Uf3XXAyboB9T10JE6oG7SmRKGv9ry1TJsEjzOqAf/ZX0t+rCp85Gqav1WvhhPtHtLXGSxwNA==}
+  '@fontsource/suez-one@6.0.0':
+    resolution: {integrity: sha512-rE300Ulowq6Qo/062+wPs38GRT1oRZPmD7McMczZSWIh/nvay4HEt3+0cG+TWXZYCtamBJzM4oUPPHkIwEOpag==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1476,9 +1482,11 @@ snapshots:
 
   '@fontsource-variable/archivo@6.0.1': {}
 
+  '@fontsource-variable/frank-ruhl-libre@6.0.0': {}
+
   '@fontsource-variable/heebo@6.0.0': {}
 
-  '@fontsource-variable/rubik@6.0.0': {}
+  '@fontsource/suez-one@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true

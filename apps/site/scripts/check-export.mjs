@@ -8,9 +8,16 @@ export const sites = [
   ...manifest.tenants,
 ];
 
+const artwork = {
+  barhaim: { theme: "orchard", illustrations: "triptych" },
+  lior: { theme: "woodcut", illustrations: "marks" },
+};
+
 export function checkExport(site, root = "out") {
-  const tenants = site.id === "_hub" ? manifest.tenants : [site];
-  const slug = root === "out" && site.id !== "_hub" ? site.id : "";
+  const hub = site.id === "_hub";
+  const tenants = hub ? manifest.tenants : [site];
+  const slug = root === "out" && !hub ? site.id : "";
+  const domains = root !== "out" || process.env.RABBI_DOMAINS === "1";
   for (const [lang, dir, prefix] of [
     ["he", "rtl", ""],
     ["en", "ltr", "en"],
@@ -24,11 +31,11 @@ export function checkExport(site, root = "out") {
     );
 
     // Ignore metadata and hydration payloads. Names must appear before JS runs.
-    const body = html.split(/<body\b[^>]*>/i)[1] ?? "";
-    const text = body.replace(
-      /<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>/gi,
+    const body = (html.split(/<body\b[^>]*>/i)[1] ?? "").replace(
+      /<script\b[^>]*>[\s\S]*?<\/script>/gi,
       "",
     );
+    const text = body.replace(/<[^>]*>/g, "");
     const normalize = (value) =>
       value.toLowerCase().replace(/&nbsp;|[\s־-]/g, "");
     for (const { displayName } of tenants) {
@@ -44,10 +51,48 @@ export function checkExport(site, root = "out") {
       file,
     );
 
+    const path = lang === "he" ? "/" : "/en/";
+    if (hub) {
+      assert.doesNotMatch(
+        body,
+        /<(?:input|button|search)\b|role="search(?:box)?"/i,
+        file,
+      );
+      const links = body.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? [];
+      for (const { id, host } of tenants) {
+        const href = domains ? `https://${host}${path}` : `${path}${id}/`;
+        const cover = links.find((link) => link.includes(`href="${href}"`));
+        assert(
+          cover?.includes(`data-theme="${artwork[id].theme}"`) &&
+            cover.includes(`src="/art/${id}-cover.webp"`) &&
+            cover.toLowerCase().includes(`srcset="/art/${id}.webp"`),
+          `${file}: missing illustrated link to ${href}`,
+        );
+      }
+    } else {
+      assert.match(
+        body,
+        /<section\b[^>]* id="library"[^>]*>[\s\S]*?<input\b[^>]* role="searchbox"/i,
+        `${file}: missing library search`,
+      );
+      const { theme, illustrations } = artwork[site.id];
+      assert(body.includes(`data-theme="${theme}"`), `${file}: wrong theme`);
+      for (const asset of [
+        `art/${site.id}`,
+        `art/${illustrations}`,
+        `portraits/${site.id}`,
+      ]) {
+        assert(
+          body.includes(`src="/${asset}.webp"`),
+          `${file}: missing ${asset}`,
+        );
+      }
+    }
+
     const base = "https://" + site.host;
     const alternate = lang === "he" ? "/en/" : "/";
     assert(
-      html.includes(`rel="canonical" href="${base}/${prefix ? "en/" : ""}"`),
+      html.includes(`rel="canonical" href="${base}${path}"`),
       `${file}: wrong canonical URL`,
     );
     if (root !== "out") {
@@ -55,19 +100,19 @@ export function checkExport(site, root = "out") {
         body.includes(`href="${base}${alternate}"`),
         `${file}: missing language link`,
       );
-      for (const { host } of site.id === "_hub"
-        ? manifest.tenants
-        : [sites[0]]) {
+      if (!hub) {
         assert(
-          body.includes(`href="https://${host}/${prefix ? "en/" : ""}"`),
-          `${file}: missing link to ${host}`,
+          body.includes(`href="https://${manifest.rootDomain}${path}"`),
+          `${file}: missing link to hub`,
         );
       }
       for (const { id } of manifest.tenants)
         assert(!existsSync(join(root, prefix, id, "index.html")));
     }
     assert(!/<iframe\b/i.test(body), `${file}: player must load on demand`);
-    for (const [, url] of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
+    for (const [, url] of html.matchAll(
+      /\s(?:href|src|srcset)="(\/(?!\/)[^"]*)"/gi,
+    )) {
       const path = new URL(url, "https://localhost").pathname;
       const target = join(root, path, path.endsWith("/") ? "index.html" : "");
       assert(existsSync(target), `${file}: missing target ${url}`);

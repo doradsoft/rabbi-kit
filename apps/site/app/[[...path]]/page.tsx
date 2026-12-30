@@ -45,7 +45,7 @@ export async function generateMetadata({
       canonical: url(locale, id, true),
       languages: { he: url("he", id, true), en: url("en", id, true) },
     },
-    icons: { icon: "/icon.svg" },
+    icons: { icon: edition ? `/art/${edition.theme}.svg` : "/icon.svg" },
   };
 }
 
