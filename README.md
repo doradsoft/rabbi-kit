@@ -39,4 +39,4 @@ pnpm assemble
 python -m http.server 3248 --bind 127.0.0.1 --directory apps/site/out
 ```
 
-[The directory](http://127.0.0.1:3248/) combines the rendered covers and links to the two local sites. Assembly reads only the generated exports, checks links and assets, and writes separate static roots under `apps/site/dist/` using the [host manifest](infra/nginx/tenants.json). The build-only cover route is excluded from the assembled site roots. Publication is separate and described in the [nginx runbook](infra/nginx/setup-harav-fans.md).
+[The directory](http://127.0.0.1:3248/) combines the rendered covers and links to the two local sites. Assembly reads only the generated exports, checks links and assets, and writes separate static roots under `apps/site/dist/` using the [host manifest](infra/nginx/tenants.json). The build-only cover route is excluded from the assembled site roots. Each site deploys its own verified export from `main` using the [nginx runbook](infra/nginx/setup-harav-fans.md#4-continuous-deployment). Directory assembly does not publish anything.
