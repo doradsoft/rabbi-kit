@@ -7,9 +7,9 @@ import { Study } from "./study";
 import { Hills } from "./hebron";
 import { Workbench } from "./workbench";
 import { SourceLink } from "./library";
-import { Campus } from "./campus";
 import { Vineyard } from "./vineyard";
 import { Season } from "./seasons";
+import { Evening } from "./evening";
 import { Woodcut } from "./woodcuts";
 import { sections, type Actions, type Edition } from "./types";
 
@@ -65,6 +65,15 @@ function Scene({ edition, night, toggle, open }: SceneProps & Actions) {
       {interior ? (
         <div className="room">
           <Study profile />
+          {edition.campusFilm && (
+            <SourceLink
+              item={edition.campusFilm}
+              open={open}
+              className="campus-link"
+            >
+              <span className="visually-hidden">סרטון בית המדרש במכון לב</span>
+            </SourceLink>
+          )}
           <button
             className="switch"
             aria-label={night ? "כיבוי המנורה" : "הדלקת המנורה"}
@@ -137,12 +146,40 @@ function Desk({ edition, open }: Props) {
 function StudyReader({ edition, open }: Props) {
   const [{ chapter, direction }, turn] = useState({ chapter: 0, direction: 0 });
   const start = useRef<{ x: number; y: number } | null>(null);
-  const chapters = edition.chapters;
-  if (!chapters?.length) return null;
+  const chapters = edition.chapters ?? [];
+  const last = chapters.length;
+  useEffect(() => {
+    let frame = 0;
+    const readAnchor = () => {
+      cancelAnimationFrame(frame);
+      if (location.hash === "#about") turn({ chapter: last, direction: 0 });
+      if (location.hash === "#library") turn({ chapter: 0, direction: 0 });
+      // The last spread can grow after hydration on narrow screens.
+      if (location.hash === "#about")
+        frame = requestAnimationFrame(() =>
+          document.getElementById("about")?.scrollIntoView(),
+        );
+    };
+    readAnchor();
+    window.addEventListener("hashchange", readAnchor);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", readAnchor);
+    };
+  }, [last]);
+  const titles = [...chapters.map((ch) => ch.title), "על הרב"];
   const destination = (by: number) =>
-    (chapter + by + chapters.length) % chapters.length;
-  const move = (by: number) =>
-    turn({ chapter: destination(by), direction: Math.sign(by) });
+    (chapter + by + titles.length) % titles.length;
+  const move = (by: number) => {
+    const next = destination(by);
+    turn({ chapter: next, direction: Math.sign(by) });
+    if (next === last || location.hash === "#about")
+      history.replaceState(
+        history.state,
+        "",
+        next === last ? "#about" : "#library",
+      );
+  };
   return (
     <section
       id="library"
@@ -160,6 +197,7 @@ function StudyReader({ edition, open }: Props) {
         }
       }}
     >
+      <span className="endpaper-anchor" id="about" aria-hidden />
       <div className="page-turns">
         <button onClick={() => move(-1)}>
           <ArrowRight aria-hidden />
@@ -173,7 +211,7 @@ function StudyReader({ edition, open }: Props) {
       </div>
       <div className="binding">
         <div className="ribbons" role="group" aria-label="פרקים">
-          {chapters.map(({ title }, i) => (
+          {titles.map((title, i) => (
             <button
               key={title}
               onClick={() => move(i - chapter)}
@@ -219,8 +257,8 @@ function StudyReader({ edition, open }: Props) {
                     <Woodcut id={id} />
                     <span className="tractate">{item.reference}</span>
                     <h3>{item.title}</h3>
-                    {item.context && (
-                      <span className="imprint">{item.context}</span>
+                    {item.question && (
+                      <p className="inquiry">{item.question}</p>
                     )}
                     <span className="leaf-link">
                       {watch ? (
@@ -229,7 +267,7 @@ function StudyReader({ edition, open }: Props) {
                           לצפייה בשיחה
                         </>
                       ) : (
-                        "למאמר באסיף ↗"
+                        <>{item.context} ↗</>
                       )}
                     </span>
                   </SourceLink>
@@ -237,34 +275,83 @@ function StudyReader({ edition, open }: Props) {
               })}
             </div>
           ))}
+          <Endpapers edition={edition} open={open} hidden={chapter !== last} />
         </div>
       </div>
+      <a href="#top" className="return">
+        לראש העמוד ↑
+      </a>
     </section>
   );
 }
 
-function StudyAbout({ edition, open }: Props) {
+function Endpapers({ edition, open, hidden }: Props & { hidden: boolean }) {
   return (
-    <section className="about campus" id="about">
-      <div className="building">
-        <Campus />
-      </div>
-      <div>
-        <h2>בית המדרש במכון לב</h2>
-        <p>{edition.rabbi.bio}</p>
-        <div className="about-links">
+    <div className="leaves endpapers" hidden={hidden}>
+      <article className="leaf graduation">
+        <span className="rubric">
+          מכון לב<b>ט</b>
+        </span>
+        <h3>{edition.rabbi.name}</h3>
+        <p>
+          יותר מארבעים וחמש שנה עמד הרב בר חיים בראש בית המדרש במכון לב
+          בירושלים. מתלמידיו צמחו תלמידי חכמים שעוסקים בהנדסה ובמדע.
+        </p>
+        <p>כמה פעמים בשנה היה הרב שב ומלמד גם את בוגרי המכון.</p>
+        <div className="references">
           {edition.campusFilm && (
             <SourceLink item={edition.campusFilm} open={open}>
-              <Play aria-hidden size={16} fill="currentColor" />
-              מבט אל בית המדרש
+              <Play size={14} fill="currentColor" aria-hidden />
+              בית המדרש
             </SourceLink>
           )}
-          <a href={edition.bioHref} target="_blank" rel="noreferrer">
-            על הספר ״מאורות נתן״ ↗
+          <a
+            href="https://www.jct.ac.il/media/1267/perspective15.pdf#page=3"
+            target="_blank"
+            rel="noreferrer"
+          >
+            מדברי נשיא המכון ↗
           </a>
         </div>
-      </div>
-    </section>
+      </article>
+      <article className="leaf dedication">
+        <span className="rubric">
+          ספרי הרב<b>י</b>
+        </span>
+        <h3>מאורות נתן</h3>
+        <div className="subtitle">עיוני סוגיות ובירורי הלכה</div>
+        <div className="imprint">ירושלים, תשע״ה</div>
+        <PrinterMark />
+        <p>
+          לקראת פרישתו כינס הרב בספר את חידושיו בגמרא ובהלכה כדי להשאיר מתורתו
+          בידי תלמידיו ובני משפחתו. את עיוניו בפרשות ובמועדים כינס בספרי ״הגיון
+          לבב״.
+        </p>
+        <div className="references">
+          <a href={edition.bioHref} target="_blank" rel="noreferrer">
+            על הספר ב״המעין״ ↗
+          </a>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function PrinterMark() {
+  return (
+    <svg
+      viewBox="0 0 164 26"
+      aria-hidden="true"
+      className="printer-mark"
+      fill="currentColor"
+    >
+      {[1, -1].map((side) => (
+        <g key={side} transform={`translate(82 13) scale(${side} 1)`}>
+          <path d="M8 0Q29-11 36-3T79 0Q47 8 36 0T8 0M11 1Q24 0 31 9Q17 8 11 1M6-2Q12-12 25-11L6-2M41-3q13-10 21-3Q49-2 41-3" />
+          <path d="m0-8 6 8-6 8z" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -360,21 +447,104 @@ function Land({ edition, open }: Props) {
   );
 }
 
+// Each opening looks out at a different hour, from right to left.
+function WindowHills({ id }: { id: string }) {
+  const night = id === "seder" || id === "blessings";
+  return (
+    <svg
+      className="window-sky"
+      viewBox="0 0 240 180"
+      fill="currentColor"
+      aria-hidden
+    >
+      {night ? (
+        Array.from({ length: 18 }, (_, i) => (
+          <circle
+            key={i}
+            cx={(17 + i * 61) % 240}
+            cy={(i * 19 + 8) % 62}
+            r={i % 3 ? 1.15 : 1.85}
+            fill="#ffdc93"
+            opacity={i % 4 ? 0.6 : 1}
+          />
+        ))
+      ) : (
+        <g fill="#fff2c2" opacity=".8">
+          <path d="M80 36H-6V24q19-7 34 0 13-10 28 5 12-2 24 7Zm64-22h110V4Q237-8 219 0q-14-12-34 5-10-2-19 6Z" />
+          <path d="M21 44h37m110-23h41" stroke="#fff4ce" strokeWidth="2" />
+        </g>
+      )}
+      <g
+        transform={
+          id === "purim" || id === "blessings"
+            ? "translate(240) scale(-1 1)"
+            : undefined
+        }
+      >
+        <path
+          fill={night ? "#955e62" : "#c98458"}
+          d="M-4 50Q44 22 103 44T244 48v102H-4Z"
+        />
+        <path
+          fill={night ? "#674c60" : "#a56149"}
+          d="M-8 66Q49 89 145 50T247 39V145H-8Z"
+        />
+        <g fill={night ? "#644458" : "#b46c52"}>
+          <path d="M11 68V47h14V37h18v9h10v38H11Z" />
+          <path
+            d="M12 46h14V38h12v21h8v7H12Z"
+            fill={night ? "#bd8063" : "#ffe7a4"}
+          />
+          <path
+            d="M30 44h3v5h-3zm-11 6h3v6h-3z"
+            fill={night ? "#ffdf86" : "#754156"}
+          />
+        </g>
+        <path
+          fill={night ? "#3c4052" : "#725454"}
+          d="M0 65Q38 56 95 77T240 63V180H0Z"
+        />
+        <path
+          d="M178 70q33-10 62-19M187 75l53-16M194 80l46-14M0 75l42 5M0 84l52 5"
+          fill="none"
+          stroke={night ? "#b97967" : "#f5ad6a"}
+          strokeWidth="2"
+        />
+        <path
+          d="M58 84Q43 78 60 15 72 68 58 84M73 90Q62 76 75 35q13 43-2 55M195 90Q183 80 197 35q12 46-2 55"
+          fill="#314041"
+        />
+        <path
+          d="M0 106Q147 109 240 90v90H0z"
+          fill={night ? "#825452" : "#c37b4d"}
+        />
+        <path d="M0 139H240V184H0Z" fill={night ? "#b96e48" : "#eea864"} />
+        <path d="M0 139H240" stroke="#ffca81" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
 function Year({ edition, open }: Props) {
   return (
     <section className="year" id="library">
-      <h2>שיעורים במעגל השנה</h2>
-      <div className="seasons">
+      <h2>שיעורים לפרשות ולמועדים</h2>
+      <div className="arcade">
         {edition.seasons?.map((id) => {
           const item = resource(edition, id);
           return (
             <SourceLink item={item} open={open} key={id}>
-              <Season id={id} />
-              <h3>{item.title}</h3>
-              <span>
-                <Play size={14} fill="currentColor" aria-hidden />
-                לצפייה
-              </span>
+              <div className="arch" aria-hidden="true">
+                <WindowHills id={id} />
+                <Season id={id} />
+                <span className="play">
+                  <Play size={18} fill="currentColor" />
+                </span>
+              </div>
+              <h3>
+                <span className="visually-hidden">לצפייה בשיעור </span>
+                {item.title}
+              </h3>
             </SourceLink>
           );
         })}
@@ -384,15 +554,34 @@ function Year({ edition, open }: Props) {
 }
 
 function LiorAbout({ edition }: { edition: Edition }) {
+  const letter = edition.letter;
   return (
-    <section id="about" className="about hebron-bio">
-      <h2>{edition.rabbi.name}</h2>
-      <div>
-        <p>{edition.rabbi.bio}</p>
-        <a href={edition.bioHref} target="_blank" rel="noreferrer">
-          על הרב ופועלו ↗
-        </a>
+    <section id="about" className="farewell" aria-label="על הרב">
+      <div className="goodbye">
+        <h2 className="visually-hidden">{edition.rabbi.name}</h2>
+        <p>
+          <a href={edition.bioHref} rel="noreferrer" target="_blank">
+            הרב דוב ליאור
+          </a>{" "}
+          הגיע לקריית ארבע ללמד בישיבת ניר. בשנת תשל״ו החל לכהן כרב המקום. כעבור
+          קרוב לארבעים שנה, ערב המעבר לירושלים, נזכר במכתבו לתושבים בלידות
+          ובחתונות שחגג עמם.
+        </p>
+        {letter && (
+          <figure>
+            <blockquote>״{letter.text}״</blockquote>
+            <figcaption>
+              <a href={letter.href} target="_blank" rel="noreferrer">
+                מתוך מכתב הפרידה לתושבי קריית ארבע וחברון, תשע״ה ↗
+              </a>
+            </figcaption>
+          </figure>
+        )}
       </div>
+      <Evening />
+      <a href="#top" className="return">
+        לראש העמוד ↑
+      </a>
     </section>
   );
 }
@@ -410,7 +599,6 @@ export function Profile({
         <>
           <Desk edition={edition} open={open} />
           <StudyReader edition={edition} open={open} />
-          <StudyAbout edition={edition} open={open} />
         </>
       ) : (
         <>

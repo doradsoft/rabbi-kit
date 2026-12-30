@@ -13,6 +13,7 @@ export const resourceSchema = z.object({
   reference: text.optional(),
   context: text.optional(),
   excerpt: text.optional(),
+  question: text.optional(),
 });
 export type Resource = z.infer<typeof resourceSchema>;
 

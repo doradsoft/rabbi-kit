@@ -110,6 +110,7 @@ export function Library({ edition, open }: { edition: Edition } & Actions) {
         r.reference ?? "",
         r.context ?? "",
         r.excerpt ?? "",
+        r.question ?? "",
         labels[r.format],
         r.section ? sections[r.section] : "",
         edition.book,

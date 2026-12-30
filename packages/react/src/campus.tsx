@@ -160,6 +160,12 @@ export function Campus() {
   return (
     <svg
       viewBox="0 0 680 440"
+      x="30"
+      y="0"
+      width="745"
+      height="483"
+      className="campus-view"
+      overflow="visible"
       role="img"
       aria-labelledby={id + "-title"}
       xmlns="http://www.w3.org/2000/svg"
@@ -247,8 +253,13 @@ export function Campus() {
         </g>
       </defs>
       <g transform="translate(18 4) scale(.633)">
+        <path d="M-87 538V376L-2 364L100 421V551Z" fill="#48415a" />
+        <use
+          href={ref("hedge")}
+          transform="translate(-80 521) scale(1.5 1.8)"
+        />
         <path
-          fill="#30365b"
+          fill="var(--backdrop, #30365b)"
           d="M-12 499L8 409L61 364L92 307L190 287L271 71L425 108L640 198L882 136L971 240L1017 229L998 511Z"
         />
         <path d="M6 441L6 368L33 379L47 360L88 368L111 492H3Z" fill="#ae6860" />
@@ -403,7 +414,9 @@ export function Campus() {
             transform={`translate(${x} ${516 + x * 0.11}) scale(${i % 3 === 0 ? 0.83 : 1} ${1 + (i % 3) * 0.6})`}
           />
         ))}
-        <Palm frond={ref("frond")} />
+        <g transform="translate(-352 -59)">
+          <Palm frond={ref("frond")} />
+        </g>
         <g fill="none" stroke="#27384a" strokeWidth="3">
           <path d="M231 567V539L392 555V584M562 606V578L709 592V623" />
           {[233, 566].map((x) =>
