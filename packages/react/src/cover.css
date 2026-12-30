@@ -24,31 +24,11 @@
   font-size: min(7.6vw, 10.4svh);
   margin: min(3.4vw, 4.2svh) 0 1.45vw;
 }
-.rk .cover[data-theme="hebron"] h2 {
-  font-size: min(7vw, 10svh);
-}
 .cover-art {
   position: absolute;
   inset: auto 0 0;
   transition: scale 0.8s ease;
   transform-origin: 50% 100%;
-}
-.cover[data-theme="study"] .cover-art {
-  width: 105%;
-  left: -1%;
-  right: auto;
-}
-.cover[data-theme="hebron"] .cover-art {
-  width: 167%;
-  left: -11%;
-  right: auto;
-}
-.cover[data-theme="hebron"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1.4vw;
-  background: var(--deep);
 }
 .cover:hover .enter svg {
   translate: -6px;
@@ -68,14 +48,6 @@
   .rk .cover h2 {
     margin: 2.3svh 0 0.85vw;
   }
-  .cover[data-theme="study"] .cover-art {
-    width: 95%;
-    left: 0;
-  }
-  .cover[data-theme="hebron"] .cover-art {
-    width: 155%;
-    left: -8%;
-  }
 }
 @media (max-aspect-ratio: 4/3) and (min-width: 761px) {
   .cover-copy {
@@ -84,14 +56,6 @@
   .rk .cover h2 {
     margin-top: 5svh;
     margin-bottom: 3svh;
-  }
-  .cover[data-theme="study"] .cover-art {
-    width: 122%;
-    left: -12%;
-  }
-  .cover[data-theme="hebron"] .cover-art {
-    width: 201%;
-    left: -22%;
   }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -107,8 +71,7 @@
   .cover .signature {
     font-size: 19px;
   }
-  .rk .cover h2,
-  .rk .cover[data-theme="hebron"] h2 {
+  .rk .cover h2 {
     font-size: 12.5vw;
     margin: 13px auto 7px;
   }
@@ -118,14 +81,6 @@
   }
   .cover .enter svg {
     width: 19px;
-  }
-  .cover[data-theme="study"] .cover-art {
-    width: 87%;
-    left: 0;
-  }
-  .cover[data-theme="hebron"] .cover-art {
-    width: 135%;
-    left: -4%;
   }
 }
 @media (min-width: 580px) and (max-aspect-ratio: 4/5) {
@@ -137,20 +92,11 @@
     margin-left: auto;
     padding-top: 8vw;
   }
-  .rk .cover h2,
-  .rk .cover[data-theme="hebron"] h2 {
+  .rk .cover h2 {
     font-size: 8vw;
     margin-block: 2.4vw;
   }
   .cover .signature {
     font-size: 3.4vw;
-  }
-  .cover[data-theme="study"] .cover-art {
-    width: 63%;
-    left: -6%;
-  }
-  .cover[data-theme="hebron"] .cover-art {
-    width: 121%;
-    left: -14%;
   }
 }

@@ -1,27 +1,44 @@
-import { Exhibition } from "@rabbi-kit/react";
+import { Site, SourceLink, rabbiSchema, type Edition } from "@rabbi-kit/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { editions } from "../../site/catalog";
 
-const route = (name: string) =>
-  "iframe.html?viewMode=story&id=rabbi-kit-exhibition--" + name;
-
-const meta = {
-  title: "Rabbi Kit/Exhibition",
-  component: Exhibition,
-  args: {
-    editions,
-    urls: {
-      hub: route("hub"),
-      barhaim: route("bar-haim"),
-      lior: route("lior"),
-    },
-  },
-} satisfies Meta<typeof Exhibition>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Hub: Story = { name: "אתרי הרבנים" };
-export const BarHaim: Story = {
-  name: "הרב נתן שמעון בר חיים",
-  args: { current: "barhaim" },
+const edition: Edition = {
+  theme: "demo",
+  book: "בית המדרש",
+  features: ["chapter"],
+  rabbi: rabbiSchema.parse({
+    id: "demo",
+    name: "בית המדרש",
+    bio: "דוגמה לספריית מקורות",
+    location: "ירושלים",
+    resources: [
+      {
+        id: "chapter",
+        title: "מסכת אבות, פרק א",
+        format: "read",
+        source: "ספריא",
+        href: "https://www.sefaria.org/Pirkei_Avot.1",
+      },
+    ],
+  }),
 };
-export const Lior: Story = { name: "הרב דוב ליאור", args: { current: "lior" } };
+const meta = { title: "Rabbi Kit/Site" } satisfies Meta;
+export default meta;
+export const Library: StoryObj<typeof meta> = {
+  name: "חיפוש ומקורות",
+  render: () => (
+    <Site
+      edition={edition}
+      signature={edition.book}
+      links={<a href="#library">מקורות</a>}
+    >
+      {({ open }) => (
+        <main id="library" style={{ padding: "9rem 6vw" }}>
+          <h1>מקורות</h1>
+          <SourceLink open={open} item={edition.rabbi.resources[0]}>
+            מסכת אבות, פרק א ↗
+          </SourceLink>
+        </main>
+      )}
+    </Site>
+  ),
+};

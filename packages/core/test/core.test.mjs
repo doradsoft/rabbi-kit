@@ -74,9 +74,11 @@ test("any nonempty combination of formats is valid without stream URLs", () => {
 });
 
 test("all terms must match, ignoring punctuation, niqqud and field order", () => {
-  assert.ok(matches('שו"ת ליאור', "דּוֹב לִיאוֹר", "שו״ת דבר חברון"));
-  assert.ok(matches("שַׁבָּת בר חיים", "בר־חיים", "הלכות שבת"));
-  assert.ok(matches("קידוש, בר חיים", "בר חיים", "בירורי הלכה בענייני קידוש"));
+  assert.ok(matches('שו"ת הלכה', "דְּבַר הֲלָכָה", "שו״ת בקיצור"));
+  assert.ok(matches("שַׁבָּת אורח חיים", "אורח־חיים", "הלכות שבת"));
+  assert.ok(
+    matches("קידוש, אורח חיים", "אורח חיים", "בירורי הלכה בענייני קידוש"),
+  );
   assert.ok(matches("   ", "רשימה"));
   assert.equal(matches("שבת הלל", "הלכות שבת", "ירושלים"), false);
 });

@@ -130,11 +130,7 @@ export function Library({ edition, open }: { edition: Edition } & Actions) {
           type="search"
           aria-label="חיפוש בבית המדרש"
           value={query}
-          placeholder={
-            edition.theme === "study"
-              ? "נושא, מסכת או שם מאמר"
-              : "נושא או מילה מהתשובה"
-          }
+          placeholder={edition.searchPlaceholder ?? "חיפוש"}
           onChange={(e) => setQuery(e.target.value)}
         />
         {query && (

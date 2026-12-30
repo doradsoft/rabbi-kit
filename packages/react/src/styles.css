@@ -1,5 +1,4 @@
 @import "@fontsource-variable/frank-ruhl-libre";
-@import "@fontsource/suez-one";
 @import "@fontsource-variable/heebo";
 @import "./cover.css";
 @import "./profile.css";
@@ -8,9 +7,7 @@
 
 .rk {
   --book: "Frank Ruhl Libre Variable", serif;
-  --poster: "Suez One", serif;
   --page: 6vw;
-  --deep: #171c35;
   min-height: 100svh;
   font:
     430 18px/1.5 "Heebo Variable",
@@ -58,49 +55,6 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-:where(.rk, .rk .cover)[data-theme="study"] {
-  --base: #171c35;
-  --text: #fff0d4;
-  --tint: #f7b961;
-  --accent: #ef5b3b;
-  --display: var(--book);
-  --bold: 790;
-  --sky: #3a4b81;
-  --lamp: #228579;
-  --bulb: #fff4b8;
-  --paper: #fff2d8;
-  --ink: #31243b;
-}
-:where(.rk, .rk .cover)[data-theme="hebron"] {
-  --display: var(--poster);
-  --bold: 400;
-  --accent: #ef7747;
-  --deep: #16283a;
-  --base: #ffeac7;
-  --text: #16283a;
-  --tint: #8f321f;
-  --paper: #fff2d9;
-  --ink: #16283a;
-}
-.rk[data-theme="study"][data-night="false"] {
-  --base: #f4d19b;
-  --text: #271f38;
-  --tint: #87352a;
-  --sky: #76b8c8;
-  --lamp: #1d645e;
-  --bulb: #ae7842;
-}
-.rk[data-theme="hebron"][data-night="true"] {
-  --base: #243155;
-  --text: #fff2dc;
-  --tint: #ffc876;
-  --paper: #182d43;
-  --ink: #fff1d2;
-}
-.rk[data-theme="study"][data-night="true"] {
-  --paper: #242945;
-  --ink: #fff0d4;
 }
 .rk.site {
   transition:
