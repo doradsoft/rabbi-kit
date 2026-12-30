@@ -97,9 +97,6 @@ importers:
 
   packages/react:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 6.0.1
-        version: 6.0.1
       '@fontsource-variable/frank-ruhl-libre':
         specifier: 6.0.0
         version: 6.0.0
@@ -304,9 +301,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/archivo@6.0.1':
-    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
   '@fontsource-variable/frank-ruhl-libre@6.0.0':
     resolution: {integrity: sha512-oZhb7IQsRW2Fi9WREsIq8JIm9AKJtZbqC3BxLk5//wvri6/p6E21y//l2cflzazbrHYeOJ2aU/KPLzJfGTJSmQ==}
@@ -1479,8 +1473,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/archivo@6.0.1': {}
 
   '@fontsource-variable/frank-ruhl-libre@6.0.0': {}
 

@@ -9,22 +9,20 @@
       "id": "barhaim",
       "host": "barhaim.harav.fans",
       "displayName": {
-        "he": "הרב בר חיים",
-        "en": "Rabbi Bar Haim"
+        "he": "הרב בר חיים"
       },
       "defaultLocale": "he",
-      "locales": ["he", "en"],
+      "locales": ["he"],
       "status": "preparing"
     },
     {
       "id": "lior",
       "host": "lior.harav.fans",
       "displayName": {
-        "he": "הרב ליאור",
-        "en": "Rabbi Lior"
+        "he": "הרב ליאור"
       },
       "defaultLocale": "he",
-      "locales": ["he", "en"],
+      "locales": ["he"],
       "status": "preparing"
     }
   ]

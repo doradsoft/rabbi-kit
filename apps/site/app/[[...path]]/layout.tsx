@@ -4,24 +4,12 @@ import { editions } from "../../catalog";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return [[], ["en"]]
-    .flatMap((prefix) => [
-      prefix,
-      ...editions.map(({ rabbi }) => [...prefix, rabbi.id]),
-    ])
-    .map((path) => ({ path }));
+  return [{ path: [] }, ...editions.map(({ rabbi }) => ({ path: [rabbi.id] }))];
 }
 
-export default async function Layout({
-  params,
-  children,
-}: {
-  params: Promise<{ path?: string[] }>;
-  children: ReactNode;
-}) {
-  const en = (await params).path?.[0] === "en";
+export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang={en ? "en" : "he"} dir={en ? "ltr" : "rtl"}>
+    <html lang="he" dir="rtl">
       <body style={{ margin: 0 }}>{children}</body>
     </html>
   );

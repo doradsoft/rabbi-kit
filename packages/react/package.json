@@ -19,8 +19,7 @@
     "lucide-react": "1.97.0",
     "@fontsource-variable/frank-ruhl-libre": "6.0.0",
     "@fontsource/suez-one": "6.0.0",
-    "@fontsource-variable/heebo": "6.0.0",
-    "@fontsource-variable/archivo": "6.0.1"
+    "@fontsource-variable/heebo": "6.0.0"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

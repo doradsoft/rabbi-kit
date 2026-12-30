@@ -10,14 +10,14 @@ import {
 
 const resource = {
   id: "shabbat",
-  title: { he: "הלכות שבת", en: "Laws of Shabbat" },
+  title: "הלכות שבת",
   format: "qa",
   section: "oc",
-  source: "Example",
+  source: "אתר ישיבה",
   href: "https://example.org/shabbat",
 };
 
-test("resources require translations and HTTPS links", () => {
+test("resources require a plain, nonempty title and HTTPS links", () => {
   assert.deepEqual(resourceSchema.parse(resource), resource);
   for (const href of [
     "http://example.org",
@@ -30,19 +30,20 @@ test("resources require translations and HTTPS links", () => {
       false,
     );
   }
-  assert.equal(
-    resourceSchema.safeParse({ ...resource, title: { he: "שבת" } }).success,
-    false,
-  );
+  for (const title of ["", "   ", { he: "שבת" }]) {
+    assert.equal(
+      resourceSchema.safeParse({ ...resource, title }).success,
+      false,
+    );
+  }
 });
 
 test("the same resource ID cannot appear twice in a rabbi's catalog", () => {
   const rabbi = {
     id: "moshe",
-    name: { he: "משה", en: "Moshe" },
-    location: { he: "ירושלים", en: "Jerusalem" },
-    bio: { he: "רב", en: "Rabbi" },
-    portrait: "/moshe.webp",
+    name: "משה",
+    location: "ירושלים",
+    bio: "רב",
     resources: [resource],
   };
   assert.deepEqual(rabbiSchema.parse(rabbi), rabbi);
@@ -72,37 +73,18 @@ test("any nonempty combination of formats is valid without stream URLs", () => {
   }
 });
 
-test("all terms must match, ignoring punctuation, niqqud, case and field order", () => {
+test("all terms must match, ignoring punctuation, niqqud and field order", () => {
   assert.ok(matches('שו"ת ליאור', "דּוֹב לִיאוֹר", "שו״ת דבר חברון"));
   assert.ok(matches("שַׁבָּת בר חיים", "בר־חיים", "הלכות שבת"));
-  assert.ok(matches("TORAH, bar-haim", "Bar Haim", "Torah lessons"));
+  assert.ok(matches("קידוש, בר חיים", "בר חיים", "בירורי הלכה בענייני קידוש"));
   assert.ok(matches("   ", "רשימה"));
   assert.equal(matches("שבת הלל", "הלכות שבת", "ירושלים"), false);
 });
 
 test("calendar changes at Jerusalem midnight, independently of the browser timezone", () => {
-  assert.equal(
-    hebrewDate(new Date("2024-10-02T20:59Z"), "he"),
-    "כ״ט באלול תשפ״ד",
-  );
-  assert.equal(
-    hebrewDate(new Date("2024-10-02T21:00Z"), "he"),
-    "א׳ בתשרי תשפ״ה",
-  );
-  assert.equal(
-    hebrewDate(new Date("2024-10-02T21:00Z"), "en"),
-    "1 Tishri 5785",
-  );
-  assert.equal(
-    hebrewDate(new Date("2024-10-17T12:00Z"), "he"),
-    "ט״ו בתשרי תשפ״ה",
-  );
-  assert.equal(
-    hebrewDate(new Date("2024-10-18T12:00Z"), "he"),
-    "ט״ז בתשרי תשפ״ה",
-  );
-  assert.equal(
-    hebrewDate(new Date("2024-03-18T12:00Z"), "he"),
-    "ח׳ באדר ב׳ תשפ״ד",
-  );
+  assert.equal(hebrewDate(new Date("2024-10-02T20:59Z")), "כ״ט באלול תשפ״ד");
+  assert.equal(hebrewDate(new Date("2024-10-02T21:00Z")), "א׳ בתשרי תשפ״ה");
+  assert.equal(hebrewDate(new Date("2024-10-17T12:00Z")), "ט״ו בתשרי תשפ״ה");
+  assert.equal(hebrewDate(new Date("2024-10-18T12:00Z")), "ט״ז בתשרי תשפ״ה");
+  assert.equal(hebrewDate(new Date("2024-03-18T12:00Z")), "ח׳ באדר ב׳ תשפ״ד");
 });
