@@ -1,0 +1,21 @@
+{
+  "name": "rabbi-kit",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @rabbi-kit/site dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "release": "pnpm --filter @rabbi-kit/site release",
+    "storybook": "pnpm --filter @rabbi-kit/docs dev",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "turbo": "2.11.18"
+  }
+}

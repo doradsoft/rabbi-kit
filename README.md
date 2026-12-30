@@ -10,9 +10,35 @@ Reusable React components, Next.js static-site helpers, and AWS infrastructure f
 - **Low-cost AWS architecture:** static sites served via nginx + Let's Encrypt on a single small EC2 instance; media delivered through one shared CloudFront distribution (1 TB/mo free tier, then flat-rate Pro); transcoding, transcription, summarization, and builds on ECS Fargate Spot ARM64.
 - **Live options:** developer-configurable adapter (`none` | `external-link` | `ivs` | `self-hosted`).
 
-## Current Contents
+## Run locally
 
-- `infra/nginx/` — nginx (`1.30.8`, Amazon Linux 2023) configs, bot classification map, shared security/caching snippet, tenant manifest, and deployment runbook (wildcard `*.harav.fans` pattern).
+Use Node.js 24 and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the directory](http://localhost:3000/), [Rabbi Bar Haim](http://localhost:3000/barhaim/) or [Rabbi Lior](http://localhost:3000/lior/). Prefix any path with `/en` for English. Use `pnpm storybook` to preview all six screens in isolation.
+
+## Edit and verify
+
+- [Catalog](apps/site/catalog.ts) defines the two editions, bilingual labels and public sources. Only add publishable metadata. The directory and search share the catalog. Videos load in a privacy-enhanced YouTube embed on selection. Articles and responsa open on the original sites.
+- [Core](packages/core/src/index.ts) validates resources and lesson formats, normalizes search terms and formats Jerusalem civil dates in the Hebrew calendar.
+- [React](packages/react/src/index.ts) exports the directory, profile, library and responsa components. Import `@rabbi-kit/react/styles.css` once. Set `--rk-blue`, `--rk-red`, `--rk-paper` and `--rk-ink` on a scoped `.rk` selector to customize the theme.
+- Run `pnpm typecheck`, `pnpm test` and `pnpm build`. The build verifies pre-rendered names, languages, navigation, local assets and canonical URLs. The preview export is in `apps/site/out/`.
+
+## Static releases
+
+`pnpm release` rebuilds with absolute links from the [tenant manifest](infra/nginx/tenants.json). It replaces the preview export and writes three checked roots under `apps/site/dist/`. Run `pnpm build` to restore local preview links.
+
+| Output    | Host               |
+| --------- | ------------------ |
+| `_hub`    | harav.fans         |
+| `barhaim` | barhaim.harav.fans |
+| `lior`    | lior.harav.fans    |
+
+Each root contains Hebrew and English pages, static assets, a sitemap and robots.txt. Publication is a separate operation covered by the [nginx runbook](infra/nginx/setup-harav-fans.md). No private media, transcripts or meeting links belong in a static build.
 
 ## Planned Monorepo Layout
 
@@ -35,4 +61,4 @@ rabbi-kit/
 ## Status
 
 - Live TLS & multi-tenant nginx routing prepared for `harav.fans` (`barhaim.harav.fans`, `lior.harav.fans`).
-- Next up: **Phase 0** (pnpm/Turborepo scaffold, `@rabbi-kit/core`, `@rabbi-kit/react`, Storybook).
+- The static directory and both profiles run locally or as separate exports. Scheduled meetings, managed media, administration and publishing services remain planned.
