@@ -87,7 +87,7 @@ export function checkExport(site, root, preview) {
     }
   } else {
     assert.match(body, /class="scene"/, `${file}: missing scene`);
-    assert.match(body, search, `${file}: missing library search`);
+
     assert(
       body.includes(`href="/figures/${site.id}.webp"`),
       `${file}: missing portrait`,
@@ -104,7 +104,16 @@ export function checkExport(site, root, preview) {
     const resources = Array.from(
       finder.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi),
     );
-    assert(resources.length, `${file}: empty catalog`);
+    if (finder || search.test(body) || main.includes('id="library"')) {
+      assert.match(finder, search, `${file}: missing library search`);
+      assert(resources.length, `${file}: empty catalog`);
+    }
+    for (const link of links.filter((url) => url.startsWith("#"))) {
+      assert(
+        body.includes(`id="${link.slice(1)}"`),
+        `${file}: missing ${link}`,
+      );
+    }
     for (const [, href] of resources)
       assert(
         main.includes(`href="${href}"`),

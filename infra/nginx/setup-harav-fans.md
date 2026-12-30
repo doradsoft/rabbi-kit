@@ -61,19 +61,48 @@ sudo certbot certonly --dns-route53 \
 
 ---
 
-## 4. Atomic deploy helper (when real Next.js exports are ready)
+## 4. Continuous deployment
 
-```bash
-TENANT=barhaim
-BUILD_ID=$(date -u +%Y%m%dT%H%M%SZ)
-DEST=/var/www/rabbis/$TENANT/releases/$BUILD_ID
+Each site runs `Verify` for PRs and pushes. On `main` the site archives the checked static page and assets. The caller pins the [shared publisher](../../.github/workflows/publish-site.yml) to a reviewed commit. A manual run on the current `main` can retry a deployment. Neither caller deploys the directory or the other site.
 
-sudo mkdir -p "$DEST"
-sudo tar -xzf "/tmp/${TENANT}-${BUILD_ID}.tar.gz" -C "$DEST"
-sudo chown -R ec2-user:nginx "$DEST"
-sudo ln -sfn "$DEST" "/var/www/rabbis/$TENANT/.current.next"
-sudo mv -Tf "/var/www/rabbis/$TENANT/.current.next" "/var/www/rabbis/$TENANT/current"
+The publisher transfers the checked archive in a temporary GitHub pre-release. Its short-lived AWS role can only send the site's fixed SSM command to the existing host. The command validates the archive, switches `current` atomically, and compares the marker, home page and portrait over local HTTPS. A failed probe restores the previous link. The workflow checks the public URLs against the build before removing the pre-release.
 
-# Keep only the newest 2 releases
-ls -1dt /var/www/rabbis/$TENANT/releases/* | tail -n +3 | xargs -r sudo rm -rf
+### Provision a site
+
+Use the existing GitHub OIDC provider and managed instance in `il-central-1`. Confirm the immutable repository subject and verify that `ec2-user` can write the tenant directory and its `releases` directory. The existing `current` symlink must point directly to one of those releases. Run the following on Linux from the repository root with the verified host ID in `INSTANCE_ID`. Repeat for each site.
+
+```sh
+python3 -B -m unittest discover -s infra/nginx/deploy
+site=barhaim
+stack="harav-$site-publish"
+repo="doradsoft/$site.harav.fans"
+gh api "repos/$repo/actions/oidc/customization/sub"
+python3 infra/nginx/deploy/stack.py "$site" "/tmp/$stack.json"
+aws cloudformation validate-template --region il-central-1 --template-body "file:///tmp/$stack.json"
+aws cloudformation deploy --region il-central-1 --stack-name "$stack" \
+  --template-file "/tmp/$stack.json" --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides "InstanceId=$INSTANCE_ID"
+role=$(aws cloudformation describe-stacks --region il-central-1 --stack-name "$stack" \
+  --query 'Stacks[0].Outputs[0].OutputValue' --output text)
+gh variable set RABBI_DEPLOY_ROLE_ARN --repo "$repo" --body "$role"
+gh variable set RABBI_HOST_INSTANCE --repo "$repo" --body "$INSTANCE_ID"
 ```
+
+The [stack generator](deploy/stack.py) embeds [the installer](deploy/install.py). Update the relevant stack after changing either file. Changes to the shared workflow require updating the pinned commit in each caller.
+
+### Check a deployment or roll back
+
+Compare `https://<site>.harav.fans/release.txt` with the full commit on `main`. Check the corresponding Actions run. For server-side details, inspect the command ID in Systems Manager using an operator session.
+
+Revert a problematic change on `main` to publish a corrected build. For an urgent rollback, pause the site's publishing jobs, confirm the previous release on the host and switch back under the same lock. Use a verified directory name for `PREVIOUS`.
+
+```sh
+cd "/var/www/rabbis/$site"
+(
+  flock -x 9
+  test -d "releases/$PREVIOUS" && test -f "releases/$PREVIOUS/index.html" || exit 1
+  ln -s "$PWD/releases/$PREVIOUS" .rollback && mv -Tf .rollback current
+) 9>.deploy.lock
+```
+
+To withdraw CD, remove the caller from that site's workflow, then remove the two repository variables and its dedicated stack. The static files, shared nginx configuration, instance role and other sites remain in place.

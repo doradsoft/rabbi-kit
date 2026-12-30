@@ -23,3 +23,9 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm pack:kit
+      - name: Test isolated site installs and rollback
+        run: |
+          python3 -m unittest discover -s infra/nginx/deploy
+          for site in barhaim lior; do
+            python3 infra/nginx/deploy/stack.py "$site" "$RUNNER_TEMP/$site.json"
+          done

@@ -1,0 +1,90 @@
+name: Publish a verified static site
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      ((github.repository_id == '1518479848' && github.repository == 'doradsoft/barhaim.harav.fans') ||
+       (github.repository_id == '1518480004' && github.repository == 'doradsoft/lior.harav.fans'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      HOST: ${{ github.event.repository.name }}
+      RELEASE: web-${{ github.run_id }}.${{ github.run_attempt }}
+      INSTANCE: ${{ vars.RABBI_HOST_INSTANCE }}
+    steps:
+      - name: Download the exact archive verified on main
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+      - name: Skip superseded commits
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Request short-lived access for this site
+        if: steps.branch.outputs.skip != 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.RABBI_DEPLOY_ROLE_ARN }}
+          role-duration-seconds: 900
+          role-session-name: ${{ env.RELEASE }}
+          aws-region: il-central-1
+          retry-max-attempts: 3
+      - name: Publish a temporary download for the server
+        id: archive
+        if: steps.branch.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE" site.tar.gz --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Publish $HOST" --notes "Temporary deployment archive for $GITHUB_SHA."
+      - name: Install and verify the public site
+        if: steps.archive.outcome == 'success'
+        run: |
+          set -euo pipefail
+          tenant=${HOST%%.*}
+          digest=$(sha256sum site.tar.gz | cut -d' ' -f1)
+          aws ssm send-command --document-name "harav-$tenant-publish" \
+            --instance-ids "$INSTANCE" --timeout-seconds 60 \
+            --parameters "Release=$RELEASE,Commit=$GITHUB_SHA,Sha256=$digest" \
+            --query Command.CommandId --output text
+          # Access to command output on other hosts is deliberately unnecessary.
+          for attempt in {1..70}; do
+            if [[ "$(curl -fsS --max-time 5 "https://$HOST/release.txt" || true)" == "$GITHUB_SHA" ]]; then
+              for file in index.html "figures/$tenant.webp"; do
+                path=$file
+                if [[ "$path" == index.html ]]; then path=''; fi
+                curl -fsS --retry 3 --max-time 15 "https://$HOST/$path" -o received
+                tar -xzOf site.tar.gz "$file" | cmp - received
+              done
+              echo "[$HOST](https://$HOST/) is serving $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The site did not serve the expected release."
+          exit 1
+      - name: Remove the temporary download
+        if: always() && steps.archive.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete "$RELEASE" --cleanup-tag --yes
