@@ -2,7 +2,11 @@ import type { Localized, Locale, Rabbi, Resource } from "@rabbi-kit/core";
 
 export interface Edition {
   rabbi: Rabbi;
-  theme: "optics" | "hebron";
+  theme: "orchard" | "woodcut";
+  art: { cover: string; panorama: string; illustrations: string };
+  introduction: Localized;
+  features: [string, string, string];
+  reflection?: { text: Localized; reference: Localized };
   prefix: Localized;
   headline: Localized;
   book: Localized;
