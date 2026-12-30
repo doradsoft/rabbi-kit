@@ -81,7 +81,7 @@ function Spread({ editions, urls }: DirectoryProps) {
   );
 }
 
-function Site({ edition, hub }: { edition: Edition; hub: string }) {
+function Site({ edition }: { edition: Edition }) {
   const study = edition.theme === "study";
   const [night, setNight] = useState(study);
   const [reading, setReading] = useState<Resource>();
@@ -164,10 +164,6 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
         toggle={toggle}
         night={night}
       />
-      <footer className="foot">
-        <a href={hub}>לכל הרבנים ←</a>
-        <a href="#top">לראש העמוד ↑</a>
-      </footer>
       <dialog
         className="rk-sheet rk-search"
         ref={searchBox}
@@ -189,10 +185,7 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
       </dialog>
       {menu && (
         <Sheet title="תפריט" close={() => setMenu(false)}>
-          <nav onClick={() => setMenu(false)}>
-            {links}
-            <a href={hub}>לכל הרבנים</a>
-          </nav>
+          <nav onClick={() => setMenu(false)}>{links}</nav>
         </Sheet>
       )}
       {reading && (
@@ -220,7 +213,7 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
 export function Exhibition(props: DirectoryProps) {
   const edition = props.editions.find((e) => e.rabbi.id === props.current);
   return edition ? (
-    <Site key={edition.rabbi.id} edition={edition} hub={props.urls.hub} />
+    <Site key={edition.rabbi.id} edition={edition} />
   ) : (
     <Spread {...props} />
   );

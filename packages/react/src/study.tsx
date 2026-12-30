@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Campus } from "./campus";
 
 function Bookshelf() {
   const colors = [
@@ -282,60 +283,6 @@ function Book() {
   );
 }
 
-// The paired triplets of glass panels and the diagonal wood inlay at Machon Lev.
-function StudyHall() {
-  return (
-    <g>
-      <path d="M134 24H609V489H134Z" fill="#67433e" />
-      <path d="M159 24H611v18H159zM159 331H611v13H159z" fill="#92604b" />
-      <path d="M159 24H611M159 334H611" stroke="#c98c59" strokeWidth="4" />
-      <path d="M167 344h442v145H167z" fill="#905641" />
-      <path
-        d="M240 344L167 469v20h23l72-145M406 489l151-145h28L450 489M522 489l87-68v27l-48 41"
-        fill="#623c3a"
-      />
-      {Array.from({ length: 6 }, (_, i) => (
-        <g
-          key={i}
-          transform={`translate(${186 + 65 * i + (i > 2 ? 25 : 0)} 54)`}
-        >
-          <rect
-            width="52"
-            height="255"
-            fill="var(--sky)"
-            stroke="#372c39"
-            strokeWidth="8"
-          />
-          <g stroke="#22233b" strokeWidth="2" fill="none">
-            <path d="M0 19L52 57V0H26Z" fill={i % 2 ? "#297980" : "#823f53"} />
-            <path d="M0 110L52 50V100L0 151Z" fill="#317482" />
-            <path d="M0 119Q52 126 52 170V200L0 164Z" fill="#ad5948" />
-            <path d="M0 236L52 154V255H19Z" fill="#506493" />
-            <circle
-              cx={i % 2 ? 20 : 32}
-              cy={i % 2 ? 54 : 98}
-              r="13"
-              fill="#e59b4e"
-            />
-            <path d="M26 0V255M0 84H52M0 170H52M0 19L52 80M0 196L52 246" />
-          </g>
-          <path
-            className="day-sky"
-            d="M0 0h52v255H0z"
-            fill="#ffe891"
-            fillOpacity=".32"
-            style={{ mixBlendMode: "screen" }}
-          />
-          <path d="M-7 261h66" stroke="#b17f54" strokeWidth="4" />
-        </g>
-      ))}
-      <path d="M376 42h37v289h-37z" fill="#b4815b" />
-      <path d="M376 42h12v289h-12z" fill="#865147" />
-      <path d="M611 22v467" stroke="#563849" strokeWidth="14" />
-    </g>
-  );
-}
-
 function StudyBooks() {
   return (
     <g
@@ -390,8 +337,14 @@ export function Study({ profile = false }: { profile?: boolean }) {
           <stop offset="1" stopColor="#ffe59c" stopOpacity=".1" />
         </linearGradient>
       </defs>
-      {profile ? <StudyHall /> : <WindowScene />}
-      <Bookshelf />
+      {profile ? (
+        <Campus />
+      ) : (
+        <>
+          <WindowScene />
+          <Bookshelf />
+        </>
+      )}
       <path d="M0 489H659L792 568H0Z" fill="#a85e3c" />
       <path d="M0 504h680l64 39H0z" fill="#bb7546" />
       <path d="M0 566H793v20H0z" fill="#633441" />
@@ -407,7 +360,7 @@ export function Study({ profile = false }: { profile?: boolean }) {
       {profile ? (
         <image
           href="/figures/barhaim.webp"
-          x="116"
+          x="58"
           y="43"
           width="366"
           height="458"

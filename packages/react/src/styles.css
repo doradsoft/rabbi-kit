@@ -109,7 +109,6 @@
   overflow: clip;
 }
 .rk .mast,
-.rk .foot,
 .rk .signature,
 .mast nav,
 .tools,
@@ -118,13 +117,10 @@
   display: flex;
   align-items: center;
 }
-.rk .mast,
-.rk .foot {
+.rk .mast {
   justify-content: space-between;
   padding-inline: var(--page);
   height: clamp(79px, 7vw, 142px);
-}
-.rk .mast {
   position: absolute;
   top: 0;
   right: 0;
@@ -146,17 +142,13 @@
   font-size: clamp(16px, 1.24vw, 26px);
 }
 .mast nav a,
-.foot a,
-.rk .enter,
-.about a {
+.rk .enter {
   position: relative;
   width: fit-content;
   padding-block: 6px;
 }
 .mast nav a::after,
-.foot a::after,
-.rk .enter::after,
-.about a::after {
+.rk .enter::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -167,9 +159,7 @@
   transition: scale 0.25s;
 }
 .mast nav a:hover::after,
-.foot a:hover::after,
-.rk .enter::after,
-.about a:hover::after {
+.rk .enter::after {
   scale: 1;
 }
 .mast nav a:first-child::after {
@@ -218,13 +208,6 @@
   font: var(--bold) clamp(40px, 4vw, 94px)/1.05 var(--display);
   letter-spacing: -0.03em;
 }
-.rk .foot {
-  border-top: 1px solid #7a798d80;
-  font-size: 16px;
-  background: var(--deep);
-  color: #fff0d4;
-  height: 82px;
-}
 @media (max-width: 850px) {
   .mast nav {
     display: none;
@@ -251,9 +234,6 @@
   }
   .tools svg {
     width: 21px;
-  }
-  .rk .foot {
-    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

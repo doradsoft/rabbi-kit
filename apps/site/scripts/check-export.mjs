@@ -92,8 +92,13 @@ export function checkExport(site, root = "out") {
         `${file}: only accessible via search: ${href}`,
       );
     assert.doesNotMatch(main, /rk-results|type="search"/, file);
-    const href = domains ? `https://${manifest.rootDomain}/` : "/";
-    assert(links.includes(href), `${file}: missing link to hub`);
+    assert(
+      !links.some(
+        (link) => link === "/" || link === `https://${manifest.rootDomain}/`,
+      ),
+      `${file}: unexpected link to hub`,
+    );
+    assert.doesNotMatch(body, /לכל הרבנים/, file);
   }
 
   assert(

@@ -6,6 +6,7 @@ export interface Edition {
   chapters?: { title: string; pages: [string, string] }[];
   campusFilm?: Resource;
   seasons?: string[];
+  letter?: { text: string; href: string };
   reflection?: { text: string; reference: string };
   book: string;
   bioHref: string;

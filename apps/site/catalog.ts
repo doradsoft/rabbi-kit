@@ -77,7 +77,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "kiddush",
-          reference: "פסחים ק׳",
+          reference: "פסחים ק׳–ק״א",
+          question: "קידש בביתו ועבר לחדר אחר לאכול. האם עליו לחזור ולקדש?",
           context: "קובץ חידושי תורה ב׳, תשמ״ט",
           title: "בירורי הלכה בענייני קידוש",
           format: "read",
@@ -87,7 +88,9 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "synagogue",
-          reference: "בבא בתרא ג׳",
+          reference: "בבא בתרא ג׳ ע״ב",
+          question:
+            "בית הכנסת הישן צר מלהכיל את המתפללים. האם אפשר לסתור אותו קודם שבנו את החדש?",
           context: "קובץ חידושי תורה ג׳, תשנ״ב",
           title: "סתירת ובניין בית כנסת",
           format: "read",
@@ -97,7 +100,9 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "protection",
-          reference: "בבא בתרא ז׳",
+          reference: "בבא בתרא ז׳ ע״ב",
+          question:
+            "כשבני העיר גובים כסף לבניית החומה, האם גם תלמידי החכמים צריכים להשתתף בהוצאות?",
           context: "קובץ חידושי תורה ד׳, תשס״ג",
           title: "רבנן אינן זקוקים לשמירה – האמנם וכיצד?",
           format: "read",
@@ -107,7 +112,9 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "sanhedrin",
-          reference: "סנהדרין ע״ח",
+          reference: "סנהדרין ע״ח ע״א",
+          question:
+            "אמדו את הנפגע למיתה, הוטב מצבו ולבסוף מת. על פי איזה אומדן דנים את המכה?",
           context: "קובץ חידושי תורה א׳, תשמ״ד",
           title: "בסוגיית ״דאמדוהו למיתה״",
           format: "read",
@@ -123,6 +130,10 @@ export const editions: [Edition, Edition] = [
     features: ["land-settlement", "land-tel-aviv", "land-torah"],
     book: "דבר חברון",
     seasons: ["toldot", "purim", "seder", "blessings"],
+    letter: {
+      text: "שמחנו יחדיו בגידולה של הקריה ובהרחבת היישוב היהודי בחברון",
+      href: "https://www.srugim.co.il/97662-עוזב-את-קרית-ארבע-אמשיך-להלחם-על-הארץ",
+    },
     bioHref: "https://www.rabanim.org/crew",
     rabbi: rabbiSchema.parse({
       id: "lior",

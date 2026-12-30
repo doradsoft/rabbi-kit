@@ -33,6 +33,30 @@
   display: block;
   overflow: visible;
 }
+[data-night="false"] .campus-view {
+  --backdrop: #e6a974;
+}
+[data-night="true"] .room {
+  background: radial-gradient(
+    ellipse 52% 46% at 33% 48%,
+    #484670 0%,
+    transparent 100%
+  );
+}
+.room .campus-link {
+  position: absolute;
+  left: 42%;
+  top: 5%;
+  width: 46%;
+  height: 34%;
+}
+.room:has(.campus-link:hover) .campus-view {
+  filter: brightness(1.13);
+}
+.campus-view {
+  transition: filter 0.28s;
+}
+
 .room .switch {
   position: absolute;
   top: 39%;
