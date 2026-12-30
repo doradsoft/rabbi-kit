@@ -99,7 +99,9 @@ def install(root, tenant, release, commit, archive, sha256, probe):
         )
         if previous.name == release:
             require(
-                (previous / "release.txt").read_text().strip() == commit and probe(),
+                (previous / "release.txt").read_text().strip() == commit
+                and (previous / "deployment.txt").read_text().strip() == release
+                and probe(),
                 "Already installed but not healthy",
             )
             return
@@ -133,6 +135,11 @@ def install(root, tenant, release, commit, archive, sha256, probe):
             switch(new)
             try:
                 require(probe(), "Site did not pass the HTTPS check")
+                # The commit is unchanged on a rerun. Publish the attempt ID
+                # only after the server has validated this particular archive.
+                receipt = staging / "deployment.txt"
+                receipt.write_text(release + "\n", encoding="ascii")
+                receipt.replace(new / "deployment.txt")
             except BaseException:
                 switch(previous)
                 shutil.rmtree(new)

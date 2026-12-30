@@ -92,7 +92,7 @@ The [stack generator](deploy/stack.py) embeds [the installer](deploy/install.py)
 
 ### Check a deployment or roll back
 
-Compare `https://<site>.harav.fans/release.txt` with the full commit on `main`. Check the corresponding Actions run. For server-side details, inspect the command ID in Systems Manager using an operator session.
+Compare `https://<site>.harav.fans/release.txt` with the full commit on `main`. The server writes `deployment.txt` after it verifies the new site over HTTPS. Its value is `web-<run ID>.<attempt>`, which distinguishes repeated deployments of one commit. For server-side details, inspect the command ID in Systems Manager using an operator session.
 
 Revert a problematic change on `main` to publish a corrected build. For an urgent rollback, pause the site's publishing jobs, confirm the previous release on the host and switch back under the same lock. Use a verified directory name for `PREVIOUS`.
 
