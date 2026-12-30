@@ -1,86 +1,91 @@
 "use client";
-
 import { useState } from "react";
 import {
   ArrowUpLeft,
-  ArrowUpRight,
+  ArrowLeft,
   BookOpen,
-  CirclePlay,
   Headphones,
+  CirclePlay,
   MessagesSquare,
   Search,
   X,
 } from "lucide-react";
-import { matches, type Locale, type Resource } from "@rabbi-kit/core";
-import { Seal } from "./art";
-import { type Edition, labels, sections } from "./types";
+import { matches, type Resource } from "@rabbi-kit/core";
+import { labels, sections, type Actions, type Edition } from "./types";
 
 const icons = {
-  watch: CirclePlay,
   read: BookOpen,
-  listen: Headphones,
+  watch: CirclePlay,
   qa: MessagesSquare,
+  listen: Headphones,
 };
-const formatNames = {
-  watch: { he: "שיעור", en: "Lesson" },
-  read: { he: "מאמר", en: "Article" },
-  listen: { he: "הקלטה", en: "Recording" },
-  qa: labels.qa,
-};
-type Item = { edition: Edition; resource: Resource };
+export function videoId(item: Resource) {
+  if (item.format !== "watch") return;
+  const url = new URL(item.href);
+  const id = url.searchParams.get("v");
+  if (url.hostname === "www.youtube.com" && id && /^[\w-]{11}$/.test(id))
+    return id;
+}
 
+export function Video({ item }: { item: Resource }) {
+  const id = videoId(item);
+  return (
+    <div className="rk-video">
+      <h2>{item.title}</h2>
+      {id && (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+          title={item.title}
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      )}
+      <a href={item.href} target="_blank" rel="noreferrer">
+        לצפייה ביוטיוב ↗
+      </a>
+    </div>
+  );
+}
 export function ResourceList({
   items,
-  locale,
-  play,
-  showAuthor = true,
-}: {
-  items: Item[];
-  showAuthor?: boolean;
-  locale: Locale;
-  play: (resource: Resource) => void;
-}) {
-  const Arrow = locale === "he" ? ArrowUpLeft : ArrowUpRight;
+  open,
+  edition,
+}: { items: Resource[]; edition: Edition } & Actions) {
   return (
     <ul className="rk-results">
-      {items.map(({ edition, resource }) => {
-        const Icon = icons[resource.format];
+      {items.map((item) => {
+        const Icon = icons[item.format];
+        const internal =
+          videoId(item) ||
+          (edition.reflection && item.id === edition.features[0]);
+        const Arrow = internal ? ArrowLeft : ArrowUpLeft;
         return (
-          <li
-            key={edition.rabbi.id + "/" + resource.id}
-            data-theme={edition.theme}
-          >
+          <li key={item.id}>
             <a
-              href={resource.href}
+              href={item.href}
               target="_blank"
-              rel="noopener noreferrer"
-              onClick={(event) => {
+              rel="noreferrer"
+              aria-haspopup={internal ? "dialog" : undefined}
+              onClick={(e) => {
                 if (
-                  videoId(resource) &&
-                  !event.ctrlKey &&
-                  !event.metaKey &&
-                  !event.shiftKey &&
-                  !event.altKey
+                  internal &&
+                  !e.ctrlKey &&
+                  !e.shiftKey &&
+                  !e.metaKey &&
+                  !e.altKey
                 ) {
-                  event.preventDefault();
-                  play(resource);
+                  e.preventDefault();
+                  open(item);
                 }
               }}
             >
-              <Icon aria-hidden size={25} />
-              <span>
-                <strong>{resource.title[locale]}</strong>
-                <small>
-                  {showAuthor
-                    ? edition.rabbi.name[locale]
-                    : formatNames[resource.format][locale]}
-                  {" · "}
-                  {resource.section &&
-                    sections[resource.section][locale] + " · "}
-                  <bdi>{resource.source}</bdi>
-                </small>
-              </span>
-              <Arrow aria-hidden size={20} />
+              <Icon size={24} aria-hidden />
+              <span>{item.title}</span>
+              <small>
+                {item.section ? sections[item.section] : item.source}
+              </small>
+              <Arrow size={19} aria-hidden />
             </a>
           </li>
         );
@@ -89,184 +94,76 @@ export function ResourceList({
   );
 }
 
-function videoId(resource: Resource) {
-  if (resource.format !== "watch") return;
-  const url = new URL(resource.href);
-  const id = url.searchParams.get("v");
-  if (url.hostname === "www.youtube.com" && id && /^[\w-]{11}$/.test(id))
-    return id;
-}
-
-export function Video({
-  resource,
-  locale,
-}: {
-  resource: Resource;
-  locale: Locale;
-}) {
-  const id = videoId(resource);
-  return (
-    <div className="rk-video">
-      <h2>{resource.title[locale]}</h2>
-      {id && (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
-          title={resource.title[locale]}
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-        />
-      )}
-      <a href={resource.href} target="_blank" rel="noopener noreferrer">
-        {locale === "he" ? "לצפייה ב־YouTube" : "Watch on YouTube"} ↗
-      </a>
-    </div>
-  );
-}
-
-export function Library({
-  locale,
-  editions,
-  play,
-  urls,
-  focusSearch = false,
-  initialFilter = "all",
-}: {
-  locale: Locale;
-  editions: Edition[];
-  play: (resource: Resource) => void;
-  urls: Record<string, string>;
-  focusSearch?: boolean;
-  initialFilter?: Resource["format"] | "all";
-}) {
-  const he = locale === "he";
+export function Library({ edition, open }: { edition: Edition } & Actions) {
+  const { resources } = edition.rabbi;
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState(initialFilter);
-  const items = editions.flatMap((edition) =>
-    edition.rabbi.resources.map((resource) => ({ edition, resource })),
-  );
-  const formats = Array.from(
-    new Set(items.map(({ resource }) => resource.format)),
-  );
-  const profiles = editions.filter(({ rabbi, book }) =>
-    matches(
-      query,
-      rabbi.name.he,
-      rabbi.name.en,
-      rabbi.location.he,
-      rabbi.location.en,
-      book.he,
-      book.en,
-    ),
-  );
-  const showProfiles =
-    editions.length > 1 && filter === "all" && query.trim() !== "";
-  const results = items.filter(({ edition: { rabbi, book }, resource: r }) => {
-    const section = r.section && sections[r.section];
-    return (
-      (filter === "all" || filter === r.format) &&
+  const [filter, setFilter] = useState<Resource["format"]>();
+  const formats = Array.from(new Set(resources.map((r) => r.format)));
+  const results = resources.filter(
+    (r) =>
+      (!filter || filter === r.format) &&
       matches(
         query,
-        rabbi.name.he,
-        rabbi.name.en,
-        rabbi.location.he,
-        rabbi.location.en,
-        book.he,
-        book.en,
-        r.title.he,
-        r.title.en,
-        r.keywords ?? "",
+        r.title,
         r.source,
-        labels[r.format].he,
-        labels[r.format].en,
-        section?.he ?? "",
-        section?.en ?? "",
-      )
-    );
-  });
-  const clear = () => {
+        r.keywords ?? "",
+        labels[r.format],
+        r.section ? sections[r.section] : "",
+        edition.book,
+        edition.rabbi.name,
+      ),
+  );
+  const reset = () => {
     setQuery("");
-    setFilter("all");
+    setFilter(undefined);
   };
   return (
-    <section id={!focusSearch ? "library" : undefined} className="rk-library">
-      <h2>
-        {!focusSearch && editions.length === 1 && (
-          <Seal theme={editions[0].theme} />
-        )}
-        {he ? "בית המדרש" : "Study library"}
-      </h2>
-      <div className="rk-field">
-        <Search aria-hidden size={21} />
-        <input
-          type="text"
-          role="searchbox"
-          data-focus={focusSearch || undefined}
-          aria-label={he ? "חיפוש בבית המדרש" : "Search the library"}
-          placeholder={
-            he
-              ? editions.length > 1
-                ? "חיפוש רב, שיעור או שאלה…"
-                : "חיפוש לפי נושא או כותרת…"
-              : "Search the library…"
-          }
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {query && (
-          <button
-            onClick={() => setQuery("")}
-            aria-label={he ? "ניקוי חיפוש" : "Clear search"}
-          >
-            <X size={18} />
-          </button>
-        )}
-      </div>
-      <div className="rk-filters">
-        <button
-          aria-pressed={filter === "all"}
-          onClick={() => setFilter("all")}
-        >
-          {he ? "הכול" : "All"}
-        </button>
-        {formats.map((f) => (
-          <button
-            key={f}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {labels[f][locale]}
-          </button>
-        ))}
-        <span role="status">
-          {he && results.length === 1
-            ? "תוצאה אחת"
-            : results.length +
-              " " +
-              (he ? "תוצאות" : results.length === 1 ? "result" : "results")}
-        </span>
-      </div>
-      {showProfiles &&
-        profiles.map(({ rabbi }) => (
-          <a key={rabbi.id} className="rk-match" href={urls[rabbi.id]}>
-            {rabbi.name[locale]} {he ? "←" : "→"}
-          </a>
-        ))}
-      {results.length ? (
-        <ResourceList
-          items={results}
-          locale={locale}
-          play={play}
-          showAuthor={editions.length > 1}
-        />
-      ) : (
-        <div className="rk-empty">
-          <p>{he ? "לא נמצאו תוצאות מתאימות" : "No matching resources"}</p>
-          <button onClick={clear}>
-            {he ? "הצגת כל התכנים" : "Show all resources"}
-          </button>
+    <section id="library" className="rk-library">
+      <div className="shelf">
+        <div className="shelf-head">
+          <h2>שיעורים ומאמרים</h2>
+          <div className="rk-field">
+            <Search size={20} aria-hidden />
+            <input
+              type="search"
+              id="search"
+              aria-label="חיפוש בבית המדרש"
+              value={query}
+              placeholder="חיפוש לפי נושא או כותרת"
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button onClick={() => setQuery("")} aria-label="ניקוי חיפוש">
+                <X size={18} />
+              </button>
+            )}
+          </div>
         </div>
-      )}
+        <div className="rk-filters">
+          <button aria-pressed={!filter} onClick={() => setFilter(undefined)}>
+            הכול
+          </button>
+          {formats.map((f) => (
+            <button
+              key={f}
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+            >
+              {labels[f]}
+            </button>
+          ))}
+          <span role="status">
+            {results.length === 1 ? "תוצאה אחת" : results.length + " תוצאות"}
+          </span>
+        </div>
+        {results.length ? (
+          <ResourceList items={results} open={open} edition={edition} />
+        ) : (
+          <div className="rk-empty">
+            לא נמצאו תוצאות <button onClick={reset}>הצגת כל התכנים</button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

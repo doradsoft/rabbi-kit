@@ -5,7 +5,7 @@ import { checkExport, sites } from "./check-export.mjs";
 
 // Retain Next's per-route payloads alongside their HTML. Native links already
 // point at the destination hosts when built with RABBI_DOMAINS=1.
-const routes = new Set(["en", ...sites.map(({ id }) => id)]);
+const routes = new Set(sites.map(({ id }) => id));
 assert.equal(
   process.cwd(),
   join(import.meta.dirname, ".."),
@@ -22,19 +22,15 @@ for (const site of sites) {
   );
   rmSync(root, { recursive: true, force: true });
 
-  for (const prefix of ["", "en"]) {
-    const source = join("out", prefix);
-    const target = join(root, prefix);
-    cpSync(source, target, {
-      recursive: true,
-      filter(path) {
-        const name = relative(source, path);
-        if (routes.has(name)) return false;
-        return !slug || !/^(?:index\.|__next)/.test(name);
-      },
-    });
-    if (slug) cpSync(join(source, slug), target, { recursive: true });
-  }
+  cpSync("out", root, {
+    recursive: true,
+    filter(path) {
+      const name = relative("out", path);
+      if (routes.has(name)) return false;
+      return !slug || !/^(?:index\.|__next)/.test(name);
+    },
+  });
+  if (slug) cpSync(join("out", slug), root, { recursive: true });
 
   const base = `https://${host}`;
   writeFileSync(
@@ -51,7 +47,6 @@ Sitemap: ${base}/sitemap.xml
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${base}/</loc></url>
-  <url><loc>${base}/en/</loc></url>
 </urlset>
 `,
   );

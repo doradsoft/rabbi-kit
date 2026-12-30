@@ -1,275 +1,208 @@
 "use client";
 
-import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpLeft,
-  ArrowUpRight,
-  BookOpen,
-  ChevronDown,
-  Play,
-} from "lucide-react";
-import type { Locale, Resource } from "@rabbi-kit/core";
-import { Brand, Flourish, Seal } from "./art";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpLeft } from "lucide-react";
+import { Bookmark, Heading } from "./art";
+import { Study } from "./study";
+import { Hills } from "./hebron";
+import { Workbench } from "./workbench";
 import { Library, ResourceList } from "./library";
-import { sections, type Edition } from "./types";
+import { sections, type Actions, type Edition } from "./types";
 
-type ProfileProps = {
-  edition: Edition;
-  locale: Locale;
-  play: (resource: Resource) => void;
-  urls: Record<string, string>;
-  reflect: () => void;
-};
-type SelectionProps = Pick<ProfileProps, "edition" | "locale">;
+type Props = { edition: Edition } & Actions;
+type SceneProps = { edition: Edition; night: boolean; toggle: () => void };
 
-function Panorama({ edition, locale }: SelectionProps) {
-  const { art, theme, rabbi, prefix, headline, introduction, features } =
-    edition;
-  const he = locale === "he";
-  const Arrow = he ? ArrowUpLeft : ArrowUpRight;
+function Scene({ edition, night, toggle, open }: SceneProps & Actions) {
+  const interior = edition.theme === "study";
+  const scene = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (interior) return;
+    const panel = scene.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const box = panel.getBoundingClientRect();
+      const offset = reduced.matches
+        ? 0
+        : Math.min(box.height, Math.max(0, -box.top));
+      panel.style.setProperty("--depth", offset + "px");
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    paint();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    reduced.addEventListener("change", queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      reduced.removeEventListener("change", queue);
+    };
+  }, [interior]);
   return (
-    <div className="rk-panorama">
-      <img
-        alt=""
-        fetchPriority="high"
-        src={art.panorama}
-        width={theme === "orchard" ? 1942 : 1961}
-        height={theme === "orchard" ? 809 : 802}
-      />
-      {theme === "orchard" ? (
-        <div className="rk-illumination">
-          <Flourish />
-          <h1>
-            <span>{prefix[locale]}</span> {headline[locale]}
-          </h1>
-          <p>{introduction[locale]}</p>
-          <a className="rk-cta" href="#selections">
-            <BookOpen size={20} aria-hidden />
-            {he ? "לבית המדרש" : "Enter the study hall"}
-          </a>
+    <div ref={scene} className="scene">
+      <div className="intro">
+        <h1>
+          <Heading edition={edition} />
+        </h1>
+        <p>
+          {interior
+            ? "ראש בית המדרש במכון לב, ירושלים"
+            : "מתורתו של רב קריית ארבע וחברון"}
+        </p>
+        <a className="enter" href={interior ? "#desk" : "#land"}>
+          {interior ? "משולחן הרב" : "על יישוב הארץ"}{" "}
+          <ArrowDown size={21} aria-hidden />
+        </a>
+      </div>
+      {interior ? (
+        <div className="room">
+          <Study />
+          <button
+            className="switch"
+            aria-label={night ? "כיבוי המנורה" : "הדלקת המנורה"}
+            title={night ? "כיבוי המנורה" : "הדלקת המנורה"}
+            onClick={toggle}
+          />
+          <button
+            className="scene-link book-link"
+            onClick={() =>
+              open(
+                edition.rabbi.resources.find(
+                  (r) => r.id === edition.features[0],
+                )!,
+              )
+            }
+            aria-haspopup="dialog"
+            title="לקריאה מתוך הגיון לבב"
+            aria-label="לקריאה מתוך הגיון לבב"
+          />
         </div>
       ) : (
-        <div className="rk-poster">
-          <div className="rk-imprint">{rabbi.location[locale]}</div>
-          <h1>
-            <span>{prefix[locale]}</span> {headline[locale]}
-          </h1>
-          <blockquote>
-            {he ? "״" : "“"}
-            {introduction[locale]}
-            {he ? "״" : "”"}
-          </blockquote>
+        <div className="cityscape">
+          <Hills />
+          <button
+            className="scene-link sun-switch"
+            onClick={toggle}
+            aria-label={night ? "זריחה" : "שקיעה"}
+            title={night ? "זריחה" : "שקיעה"}
+          />
           <a
-            href={rabbi.resources.find((r) => r.id === features[0])?.href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {he
-              ? "למאמר על מצוות יישוב הארץ"
-              : "Read the essay on settling the land"}{" "}
-            <Arrow aria-hidden size={18} />
-          </a>
+            className="scene-link volume-link"
+            title="לכרכי דבר חברון"
+            aria-label="לכרכי דבר חברון"
+            href="#responsa"
+          />
         </div>
       )}
     </div>
   );
 }
 
-function Selections({
-  edition,
-  locale,
-  play,
-  reflect,
-}: Omit<ProfileProps, "urls">) {
-  const he = locale === "he";
-  const Arrow = he ? ArrowLeft : ArrowRight;
-  const headings = he
-    ? ["פרשת בלק", "שיחות למועדים", "הלכה למעשה"]
-    : ["Parashat Balak", "Festival talks", "Practical halakha"];
+function Desk({ edition, open }: Props) {
   return (
-    <section className="rk-selections" id="selections">
-      <div className="rk-section-title">
-        <h2>{he ? "משולחן הרב" : "From the rabbi’s desk"}</h2>
+    <section className="crossing" id="desk">
+      <Bookmark />
+      <div className="instrument">
+        <Workbench />
       </div>
-      <div className="rk-prints">
-        {edition.features.map((id, i) => {
-          const item = edition.rabbi.resources.find((r) => r.id === id)!;
-          const body = (
-            <>
-              <div className="rk-miniature">
-                <img
-                  loading="lazy"
-                  alt=""
-                  src={edition.art.illustrations}
-                  style={{ left: (i - 2) * 100 + "%" }}
-                />
-              </div>
-              <div className="rk-caption">
-                <small>{headings[i]}</small>
-                <strong>{item.title[locale]}</strong>
-                {item.format === "watch" ? (
-                  <Play size={19} aria-hidden />
-                ) : (
-                  <Arrow size={22} aria-hidden />
-                )}
-              </div>
-            </>
-          );
-          if (i === 0 && edition.reflection)
-            return (
-              <button key={id} onClick={reflect}>
-                {body}
-              </button>
-            );
-          if (item.format === "watch")
-            return (
-              <button key={id} onClick={() => play(item)}>
-                {body}
-              </button>
-            );
-          return (
-            <a key={id} href={item.href} target="_blank" rel="noreferrer">
-              {body}
-            </a>
-          );
-        })}
+      <div className="folio">
+        <h2>משולחן הרב</h2>
+        <ResourceList
+          edition={edition}
+          items={edition.features.map((id) =>
+            edition.rabbi.resources.find((item) => item.id === id)!,
+          )}
+          open={open}
+        />
       </div>
     </section>
   );
 }
 
-export function Responsa({ edition, locale }: SelectionProps) {
-  const [active, setActive] = useState(0);
-  const he = locale === "he";
-  const Arrow = he ? ArrowUpLeft : ArrowUpRight;
-  const groups = Object.entries(sections)
-    .map(([key, name], i) => ({
-      name: name[locale],
-      key,
-      position: (i - 3) * 100 + "%",
-      entries: edition.rabbi.resources.filter((r) => r.section === key),
-    }))
-    .filter((g) => g.entries.length);
-  if (!groups.length) return null;
-  const open = groups[active];
+export function Responsa({ edition }: { edition: Edition }) {
+  const [current, select] = useState("oc");
+  const items = edition.rabbi.resources.filter(
+    (item) => item.section === current,
+  );
   return (
-    <section className="rk-responsa" id="selections">
-      <div className="rk-index">
-        <h2>{he ? "שאלות ותשובות" : "Responsa"}</h2>
-        <p>
-          {he ? "לפי חלקי השולחן ערוך" : "By section of the Shulchan Aruch"}
-        </p>
-        <a href="#library">
-          {he ? "לכל התכנים" : "All resources"}{" "}
-          <ArrowDown size={17} aria-hidden />
-        </a>
-      </div>
-      <div className="rk-parts">
-        {groups.map(({ name, key, position }, i) => (
+    <section id="responsa" className="responsa">
+      <div className="volumes">
+        {Object.entries(sections).map(([key, title], i) => (
           <button
             key={key}
-            onClick={() => setActive(active === i ? -1 : i)}
-            aria-expanded={active === i}
-            aria-controls="rk-answers"
+            aria-controls="answer"
+            aria-pressed={current === key}
+            onClick={() => select(key)}
           >
-            <span className="rk-cut">
-              <img
-                alt=""
-                src={edition.art.illustrations}
-                style={{ left: position }}
-              />
-            </span>
-            <strong>{name}</strong>
-            <ChevronDown size={17} aria-hidden />
+            <span>דבר חברון</span>
+            <strong>{title}</strong>
+            <i aria-hidden>{"אבגד"[i]}</i>
           </button>
         ))}
       </div>
-      <div id="rk-answers" hidden={!open}>
-        {open?.entries.map((resource) => (
-          <a
-            href={resource.href}
-            target="_blank"
-            rel="noreferrer"
-            key={resource.id}
-          >
-            <b>{open.name}</b> {resource.title[locale]}
-            <Arrow aria-hidden size={22} />
-          </a>
-        ))}
+      <div className="folio">
+        <h2>שאלות ותשובות</h2>
+        <p>בחרו כרך מארבעת חלקי השולחן ערוך</p>
+        <div id="answer" aria-live="polite">
+          {items.map((item) => (
+            <a key={item.id} href={item.href} rel="noreferrer" target="_blank">
+              {item.title}
+              <ArrowUpLeft size={23} aria-hidden />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
+  );
+}
+
+function Land({ edition, open }: Props) {
+  const sources = edition.features.map((id) =>
+    edition.rabbi.resources.find((item) => item.id === id)!,
+  );
+  return (
+    <>
+      <section id="land" className="land">
+        <div>
+          <h2>ארץ ישראל</h2>
+          <blockquote>
+            ״בארץ ישראל, אפילו יש לאדם פרנסה, בפעולת הבניין עצמה יש מצווה.״
+          </blockquote>
+        </div>
+        <ResourceList edition={edition} items={sources} open={open} />
+      </section>
+      <Responsa edition={edition} />
+    </>
   );
 }
 
 export function Profile({
   edition,
-  locale,
-  play,
-  urls,
-  reflect,
-}: ProfileProps) {
-  const he = locale === "he";
-  const { rabbi, theme } = edition;
-  const orchard = theme === "orchard";
+  open,
+  toggle,
+  night,
+}: SceneProps & Actions) {
+  const study = edition.theme === "study";
   return (
-    <>
-      <main>
-        <Panorama edition={edition} locale={locale} />
-        {orchard ? (
-          <Selections
-            edition={edition}
-            locale={locale}
-            play={play}
-            reflect={reflect}
-          />
-        ) : (
-          <>
-            <Responsa edition={edition} locale={locale} />
-            <section id="land" className="rk-land">
-              <div>
-                <Seal theme={theme} />
-                <h2>{he ? "ארץ ישראל" : "Land of Israel"}</h2>
-              </div>
-              <ResourceList
-                showAuthor={false}
-                items={edition.features.map((id) => ({
-                  edition,
-                  resource: rabbi.resources.find((r) => r.id === id)!,
-                }))}
-                locale={locale}
-                play={play}
-              />
-            </section>
-          </>
-        )}
-        <Library locale={locale} editions={[edition]} play={play} urls={urls} />
-        <section id="about" className="rk-about">
-          <img alt="" loading="lazy" src={rabbi.portrait} />
-          <div>
-            <h2>{he ? "על הרב" : "About the rabbi"}</h2>
-            <p>{rabbi.bio[locale]}</p>
-            <a href={edition.bioHref} target="_blank" rel="noreferrer">
-              {he
-                ? orchard
-                  ? "על הספר ״מאורות נתן״"
-                  : "על הרב ופועלו"
-                : orchard
-                  ? "About Me’orot Natan"
-                  : "Further reading"}{" "}
-              ↗
-            </a>
-          </div>
-        </section>
-      </main>
-      <footer className="rk-footer">
-        <a href={urls.hub}>
-          <Brand />
+    <main>
+      <Scene edition={edition} toggle={toggle} night={night} open={open} />
+      {study ? (
+        <Desk edition={edition} open={open} />
+      ) : (
+        <Land edition={edition} open={open} />
+      )}
+      <Library edition={edition} open={open} />
+      <section id="about" className="about">
+        <h2>{edition.rabbi.name}</h2>
+        <p>{edition.rabbi.bio}</p>
+        <a href={edition.bioHref} target="_blank" rel="noreferrer">
+          {study ? "על הספר ״מאורות נתן״" : "על הרב ופועלו"} ↗
         </a>
-        <a href="#top">{he ? "לראש העמוד" : "Back to top"} ↑</a>
-      </footer>
-    </>
+      </section>
+    </main>
   );
 }

@@ -2,15 +2,9 @@ import { z } from "zod";
 
 const text = z.string().trim().min(1);
 
-export const localeSchema = z.enum(["he", "en"]);
-export type Locale = z.infer<typeof localeSchema>;
-
-export const localizedSchema = z.record(localeSchema, text);
-export type Localized = z.infer<typeof localizedSchema>;
-
 export const resourceSchema = z.object({
   id: text,
-  title: localizedSchema,
+  title: text,
   format: z.enum(["read", "watch", "listen", "qa"]),
   href: z.url().regex(/^https:\/\/[^/\\\s]/i, "Expected an absolute HTTPS URL"),
   section: z.enum(["oc", "yd", "eh", "cm"]).optional(),
@@ -21,10 +15,9 @@ export type Resource = z.infer<typeof resourceSchema>;
 
 export const rabbiSchema = z.object({
   id: text,
-  name: localizedSchema,
-  location: localizedSchema,
-  bio: localizedSchema,
-  portrait: text,
+  name: text,
+  location: text,
+  bio: text,
   resources: z
     .array(resourceSchema)
     .refine(
@@ -51,7 +44,6 @@ export type LessonFormats = z.infer<typeof lessonFormatsSchema>;
 function normalize(value: string): string {
   return value
     .normalize("NFKD")
-    .toLowerCase()
     .replace(/[\p{M}״׳“”‘’"']/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
@@ -83,15 +75,14 @@ function hebrewNumeral(value: number): string {
 }
 
 /** The civil date in Jerusalem, including the Hebrew leap month where applicable. */
-export function hebrewDate(date: Date, locale: Locale): string {
-  const formatter = new Intl.DateTimeFormat(locale, {
+export function hebrewDate(date: Date): string {
+  const formatter = new Intl.DateTimeFormat("he", {
     calendar: "hebrew",
     timeZone: "Asia/Jerusalem",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-  if (locale === "en") return formatter.format(date);
   return formatter
     .formatToParts(date)
     .map(({ type, value }) =>
