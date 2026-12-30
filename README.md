@@ -18,15 +18,17 @@ pnpm storybook
 
 ## Package releases
 
-Bump the version in [the React manifest](packages/react/package.json) in a reviewed change. From the clean, verified merge on `main`, run `pnpm pack:kit` and publish the matching tarball as a stable GitHub release. For example, for version 0.1.0 run
+Bump the version in [the React manifest](packages/react/package.json) in a reviewed change. From the clean, verified merge on `main`, run `pnpm pack:kit` and publish the matching tarball as a stable GitHub release. For example, for version 0.1.1 run
 
 ```sh
-gh release create v0.1.0 dist/rabbi-kit-react-0.1.0.tgz --target "$(git rev-parse HEAD)" --generate-notes
+gh release create v0.1.1 dist/rabbi-kit-react-0.1.1.tgz --target "$(git rev-parse HEAD)" --generate-notes
 ```
 
 Consumers pin the release URL in `package.json` and commit the pnpm lockfile. In Next.js, include `@rabbi-kit/react` in `transpilePackages` and import `@rabbi-kit/react/styles.css` before the local theme. The tarball contains the reachable TypeScript and CSS sources, including core. It requires no repository checkout or registry credentials.
 
-[Propose site upgrades](.github/workflows/notify-sites.yml) runs when a stable release is published. It can also be run on `main` to retry the latest release. The private GitHub App requires write access to contents and pull requests on the two selected site repositories. Configure its client ID as the Actions variable `RABBI_KIT_APP_CLIENT_ID` and its private key as the Actions secret `RABBI_KIT_APP_PRIVATE_KEY` in this repository. The workflow skips proposals until configured. Each upgrade PR changes the dependency pin and lockfile. The site's own CI builds and checks the static export before merge.
+[Propose site upgrades](.github/workflows/notify-sites.yml) runs when a stable release is published. It can also be run on `main` to retry the latest release. The private GitHub App requires write access to contents and pull requests on the two selected site repositories. Configure its client ID as the Actions variable `RABBI_KIT_APP_CLIENT_ID` and its private key as the Actions secret `RABBI_KIT_APP_PRIVATE_KEY` in this repository. The workflow skips proposals until configured.
+
+Enable squash merging and auto-merge in each site repository. On `main`, require the `verify` check from GitHub Actions. The updater checks that this rule is active and that the app's PR changes only `package.json` and `pnpm-lock.yaml` before requesting auto-merge for the proposed commit. GitHub waits for the site's type checks, build and static export checks to pass. Re-running the workflow can resume an open update.
 
 ## Optional directory and preview
 
