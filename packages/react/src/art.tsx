@@ -36,6 +36,20 @@ export function Heading({ edition }: { edition: Edition }) {
   );
 }
 
+export function HebronTitle({ book }: { book: string }) {
+  return (
+    <span className="hebron-title">
+      {book === "דבר חברון" ? (
+        <>
+          <b>דב</b>ר חברון
+        </>
+      ) : (
+        book
+      )}
+    </span>
+  );
+}
+
 // A single continuous strip from the crease of the open volume to the next chapter.
 export function Bookmark() {
   const ref = useRef<SVGSVGElement>(null);

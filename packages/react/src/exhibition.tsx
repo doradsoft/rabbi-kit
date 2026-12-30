@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeft, Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { Resource } from "@rabbi-kit/core";
-import { Heading, Seal } from "./art";
+import { Heading, HebronTitle, Seal } from "./art";
 import { Study } from "./study";
 import { Hills } from "./hebron";
 import { Profile } from "./profile";
@@ -131,9 +131,9 @@ function Site({ edition }: { edition: Edition }) {
       id="top"
     >
       <header className="mast">
-        <a href="#top" className="signature">
+        <a href="#top" className="signature" aria-label={edition.book}>
           <Seal theme={edition.theme} />
-          {edition.book}
+          {study ? edition.book : <HebronTitle book={edition.book} />}
         </a>
         <nav aria-label="ראשי">{links}</nav>
         <div className="tools">
