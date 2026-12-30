@@ -245,36 +245,42 @@
     offset-distance: 100%;
   }
 }
-.instrument .quarks {
-  animation: turn-quarks 32s linear infinite;
+.instrument .quark-bond {
+  animation: bind-quarks 8s linear infinite;
 }
-@keyframes turn-quarks {
+@keyframes bind-quarks {
   to {
-    transform: rotate(360deg);
+    stroke-dashoffset: -30;
   }
 }
-.instrument .spark {
-  animation: to-malkhut 6s ease-in-out infinite;
+.instrument .channel-light {
+  opacity: 0;
+  animation: follow-channel 9s ease-in-out infinite;
 }
-@keyframes to-malkhut {
-  from,
-  66% {
-    stroke-dashoffset: 0;
+@keyframes follow-channel {
+  0% {
+    stroke-dashoffset: 18;
+    opacity: 0;
   }
-  to {
+  8% {
+    opacity: 0.95;
+  }
+  17%,
+  100% {
     stroke-dashoffset: -100;
+    opacity: 0;
   }
 }
 .instrument .sefirah-glow {
-  opacity: 0.3;
-  animation: illuminate 6s ease-in-out infinite;
+  opacity: 0.42;
+  animation: illuminate 9s ease-in-out infinite;
 }
 @keyframes illuminate {
   0%,
-  32% {
-    opacity: 0.3;
+  27% {
+    opacity: 0.42;
   }
-  13% {
+  10% {
     opacity: 1;
   }
 }

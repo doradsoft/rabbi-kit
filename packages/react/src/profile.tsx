@@ -23,23 +23,56 @@ function Scene({ edition, night, toggle, open }: SceneProps & Actions) {
     if (interior) return;
     const panel = scene.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const cave = panel.querySelector(".sanctuary")!;
+    const land = panel.parentElement!.querySelector("#land")!;
+    const panorama = land.querySelector(".panorama")!;
+    const hebron = panorama.querySelector(".hebron-point")!;
+    const beam = panorama.querySelector(".hebron-beam polygon")!;
     let frame = 0;
+    let previousOffset: number | undefined;
     const paint = () => {
       frame = 0;
       const box = panel.getBoundingClientRect();
       const offset = reduced.matches
         ? 0
         : Math.min(box.height, Math.max(0, -box.top));
+      if (offset === previousOffset) return;
+      previousOffset = offset;
       panel.style.setProperty("--depth", offset + "px");
+
+      // The city moves in parallax. Trace the light up to the two faces
+      // of the enclosure, even as the panorama shifts on narrower screens.
+      const base = panorama.getBoundingClientRect();
+      const spot = hebron.getBoundingClientRect();
+      const walls = cave.getBoundingClientRect();
+      const x = spot.left + spot.width / 2 - base.left;
+      const y = spot.top + spot.height / 2 - base.top;
+      const point = (a: number, b: number) =>
+        [
+          walls.left - base.left + a * walls.width,
+          walls.top - base.top + b * walls.height,
+        ].join(",");
+      beam.setAttribute(
+        "points",
+        `${x - 2},${y} ${point(0.33, 0.903)} ${point(0.62, 0.84)} ${point(0.95, 0.946)} ${x + 2},${y}`,
+      );
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
     paint();
+    const resize = new ResizeObserver(() => {
+      previousOffset = undefined;
+      queue();
+    });
+    resize.observe(panel);
+    resize.observe(land);
+    resize.observe(panorama);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     reduced.addEventListener("change", queue);
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
@@ -404,7 +437,7 @@ function Land({ edition, open }: Props) {
   return (
     <section id="land" className="land">
       <div>
-        <h2>ארץ ישראל השלימה</h2>
+        <h2>הארץ המובטחת</h2>
         <div className="subjects" role="group" aria-label="נושאים בארץ ישראל">
           {sources.map(({ reference, id }, i) => (
             <button
@@ -439,7 +472,10 @@ function Land({ edition, open }: Props) {
           ))}
         </div>
       </div>
-      <div className="vineyard">
+      <div className="panorama">
+        <svg className="hebron-beam" aria-hidden="true">
+          <polygon />
+        </svg>
         <LandOfIsrael />
       </div>
     </section>

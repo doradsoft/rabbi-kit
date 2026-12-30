@@ -10,9 +10,12 @@ function Cypress({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   );
 }
 
-function Sanctuary() {
+function Sanctuary({ cover }: { cover: boolean }) {
   return (
-    <g transform="translate(434 241)">
+    <g
+      className={cover ? undefined : "sanctuary"}
+      transform="translate(434 241)"
+    >
       <path d="M19 210V92L219 45L338 97V218z" fill="#8e5550" />
       <path d="M7 96l202-49v182L7 236z" fill="#f8c07b" />
       <path d="M209 47L329 98v141l-120-10z" fill="#b4644c" />
@@ -332,7 +335,7 @@ export function Hills({ cover = false }: { cover?: boolean }) {
       </g>
       <g className="city">
         <Village />
-        <Sanctuary />
+        <Sanctuary cover={cover} />
         <path
           d="M0 445L211 425l115 38 157 4 124-25 140 18 217 26 128-5 165-13 183-32v260H0z"
           fill="#a85847"

@@ -32,9 +32,6 @@
   margin-block: 0.66em 1em;
   text-wrap: pretty;
 }
-.vineyard svg {
-  width: 100%;
-}
 .study-reader {
   position: relative;
 }
@@ -349,10 +346,40 @@ a.leaf:hover > svg {
 
 /* Hebron */
 .land {
-  margin-top: -2px;
-  scroll-margin-top: clamp(30px, 3.5vw, 85px);
-  padding-block: 0 4vw;
-  grid-template-columns: 44% 51%;
+  margin-top: -4.5vw;
+  scroll-margin-top: clamp(16vw, calc(100svh - 35vw), 33vw);
+  padding: 0 var(--page) 3vw 0;
+  grid-template-columns: 38% 61%;
+}
+.panorama {
+  position: relative;
+  direction: ltr;
+}
+.promised-land {
+  display: block;
+  width: 100%;
+}
+.hebron-beam {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #ffdf8230;
+  stroke-linejoin: round;
+  stroke: #ffe195bd;
+  stroke-width: 1.65;
+  pointer-events: none;
+}
+.land .afterglow {
+  animation: shimmer 5s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  to {
+    opacity: 0.55;
+    transform: translateX(8px);
+  }
 }
 .land .subjects {
   display: flex;
@@ -621,10 +648,16 @@ a.leaf:hover > svg {
     font-size: 15px;
   }
 }
-[data-night="true"] .vineyard .orchards {
-  filter: brightness(0.76) saturate(0.73) hue-rotate(-32deg);
+[data-night="true"] .promised-land .terrain {
+  filter: brightness(0.71) saturate(0.64) hue-rotate(-36deg);
 }
-.vineyard .orchards {
+[data-night="true"] .promised-land .sea {
+  filter: brightness(0.68) saturate(0.47) hue-rotate(180deg);
+}
+[data-night="true"] .hebron-beam {
+  fill: #ffda8052;
+}
+.promised-land :is(.terrain, .sea) {
   transition: filter 0.6s;
 }
 @media (min-width: 761px) and (max-width: 1020px) {
@@ -638,15 +671,24 @@ a.leaf:hover > svg {
     font-size: min(24cqi, 16px);
   }
 }
-@media (max-width: 960px) {
+@media (min-width: 761px) and (max-width: 960px) {
   .land .subjects {
-    gap: 0.95em;
+    gap: 0.84em;
+    font-size: min(1.85vw, 16px);
   }
 }
 @media (max-width: 760px) {
   .land {
+    padding-inline: var(--page);
+    margin-top: -7vw;
+    scroll-margin-top: min(62vw, 37svh);
     padding-bottom: 28px;
     gap: 0;
+  }
+  .land .panorama {
+    width: 100vw;
+    order: -1;
+    margin-bottom: 18px;
   }
   .land h2 {
     font-size: min(9.5vw, 38px);
