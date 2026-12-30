@@ -410,7 +410,7 @@ a.leaf:hover > svg {
 .volumes button:before {
   content: "";
   position: absolute;
-  inset: 19% 20%;
+  inset: 32% 20% 19%;
   border-block: 3px double #ffce82a3;
 }
 .volumes button[aria-pressed="true"]::after {
@@ -634,8 +634,8 @@ a.leaf:hover > svg {
   .volumes button strong {
     font-size: 2.6vw;
   }
-  .volumes button span {
-    font-size: 1.63vw;
+  .volumes .hebron-title {
+    font-size: min(24cqi, 16px);
   }
 }
 @media (max-width: 960px) {
@@ -649,7 +649,7 @@ a.leaf:hover > svg {
     gap: 0;
   }
   .land h2 {
-    font-size: 38px;
+    font-size: min(9.5vw, 38px);
   }
   .land .subjects {
     margin: 0.6em 0 1em;

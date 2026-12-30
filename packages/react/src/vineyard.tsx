@@ -183,7 +183,7 @@ function Grapes() {
 export function Vineyard() {
   const sun = useId();
   return (
-    <svg viewBox="0 0 680 460" aria-hidden="true">
+    <g>
       <defs>
         <linearGradient id={sun} x2="0" y2="1">
           <stop stopColor="#ffdf83" />
@@ -457,6 +457,6 @@ export function Vineyard() {
         </g>
       </g>
       <Grapes />
-    </svg>
+    </g>
   );
 }

@@ -233,9 +233,104 @@
   height: 13%;
   border-radius: 50%;
 }
-.instrument svg {
+.instrument .electron {
+  offset-path: path("M97 0A97 38 0 1 0 -97 0A97 38 0 1 0 97 0");
+  animation: orbit 8s linear infinite;
+}
+@keyframes orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.instrument .quarks {
+  animation: turn-quarks 32s linear infinite;
+}
+@keyframes turn-quarks {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.instrument .spark {
+  animation: to-malkhut 6s ease-in-out infinite;
+}
+@keyframes to-malkhut {
+  from,
+  66% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.instrument .sefirah-glow {
+  opacity: 0.3;
+  animation: illuminate 6s ease-in-out infinite;
+}
+@keyframes illuminate {
+  0%,
+  32% {
+    opacity: 0.3;
+  }
+  13% {
+    opacity: 1;
+  }
+}
+.instrument .enlarge {
+  position: relative;
   display: block;
   width: 100%;
+  color: #ffdfa3;
+  cursor: zoom-in;
+}
+.enlarge > svg:first-child {
+  width: 100%;
+}
+.enlarge > svg:last-child {
+  position: absolute;
+  bottom: 1%;
+  left: 2%;
+  width: clamp(18px, 1.8vw, 32px);
+  height: auto;
+  opacity: 0.66;
+}
+.enlarge:hover > svg:last-child {
+  opacity: 1;
+}
+.instrument .depths {
+  background: var(--deep);
+  color: #fff0d4;
+  border: 0;
+  max-width: 100%;
+  max-height: 96svh;
+  width: min(97vw, max(600px, 120svh));
+  text-align: center;
+  padding: 14px;
+}
+.depths > svg {
+  width: 100%;
+  max-height: min(79svh, calc(96svh - 88px));
+}
+.instrument .depths .rk-close {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: transparent;
+}
+.depths p {
+  font: 550 clamp(18px, min(2.1vw, 3.4svh), 30px)/1.28 var(--book);
+  margin: 0.35em auto 0;
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 4/5) {
+  .instrument .depths {
+    padding: 6px;
+  }
+  .depths > svg {
+    max-height: 81svh;
+  }
 }
 .volumes {
   display: flex;
@@ -248,10 +343,12 @@
 }
 .volumes button {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: 100%;
+  grid-template-rows: 26% 48% 13%;
+  align-content: center;
+  place-items: center;
   width: 23%;
   height: 20vw;
   min-height: 200px;
@@ -292,7 +389,15 @@
     0 -11px 0 #bf7638,
     0 1.4vw 0 -2px #111b2e;
 }
-.volumes button span,
+.hebron-title b {
+  font-size: 1.5em;
+  font-weight: inherit;
+  letter-spacing: -0.055em;
+}
+.volumes .hebron-title {
+  font: 720 min(21cqi, 1.56vw, 33px)/0.94 var(--book);
+  width: 2.6em;
+}
 .volumes button i {
   font: 700 clamp(15px, 1.25vw, 26px) var(--book);
 }
@@ -376,7 +481,7 @@
   }
   .bookmark {
     left: 46.55%;
-    height: min(75vw, 419px);
+    height: min(calc(83vw + 44px), 516px);
     width: 100%;
   }
   .bookmark .wide {
@@ -402,8 +507,8 @@
   .volumes button {
     min-height: clamp(182px, 47vw, 240px);
   }
-  .volumes button span {
-    font-size: clamp(12px, 3.9vw, 18px);
+  .volumes .hebron-title {
+    font-size: min(23cqi, 20px);
   }
   .volumes button strong {
     font-size: clamp(19px, 6.3vw, 26px);

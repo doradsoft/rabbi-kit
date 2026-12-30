@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Play } from "lucide-react";
-import { Bookmark, Heading } from "./art";
+import { Bookmark, Heading, HebronTitle } from "./art";
 import { Study } from "./study";
 import { Hills } from "./hebron";
 import { Workbench } from "./workbench";
 import { SourceLink } from "./library";
-import { Vineyard } from "./vineyard";
+import { LandOfIsrael } from "./israel";
 import { Season } from "./seasons";
 import { Evening } from "./evening";
 import { Woodcut } from "./woodcuts";
@@ -126,9 +126,7 @@ function Desk({ edition, open }: Props) {
   return (
     <section className="crossing" id="desk">
       <Bookmark />
-      <div className="instrument">
-        <Workbench />
-      </div>
+      <Workbench />
       <article className="folio">
         <p className="running-head">
           {edition.book} &nbsp; / &nbsp; {edition.reflection?.reference}
@@ -363,11 +361,12 @@ export function Responsa({ edition }: { edition: Edition }) {
         {Object.entries(sections).map(([key, title], i) => (
           <button
             key={key}
+            aria-label={`${edition.book} ${title}`}
             aria-controls="answer"
             aria-pressed={current === key}
             onClick={() => select(key)}
           >
-            <span>דבר חברון</span>
+            <HebronTitle book={edition.book} />
             <strong>{title}</strong>
             <i aria-hidden>{"אבגד"[i]}</i>
           </button>
@@ -405,7 +404,7 @@ function Land({ edition, open }: Props) {
   return (
     <section id="land" className="land">
       <div>
-        <h2>ארץ ישראל</h2>
+        <h2>ארץ ישראל השלימה</h2>
         <div className="subjects" role="group" aria-label="נושאים בארץ ישראל">
           {sources.map(({ reference, id }, i) => (
             <button
@@ -441,7 +440,7 @@ function Land({ edition, open }: Props) {
         </div>
       </div>
       <div className="vineyard">
-        <Vineyard />
+        <LandOfIsrael />
       </div>
     </section>
   );
