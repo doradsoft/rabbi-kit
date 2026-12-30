@@ -79,7 +79,8 @@ jobs:
         env:
           KIT_VERSION: ${{ needs.latest.outputs.version }}
         run: node scripts/upgrade-site.mjs update
-      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+      - id: pr
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         if: steps.upgrade.outputs.changed == 'true'
         with:
           token: ${{ steps.app.outputs.token }}
@@ -93,3 +94,29 @@ jobs:
           commit-message: Update Rabbi Kit to v${{ needs.latest.outputs.version }}
           body: |
             Updates the pinned React package and lockfile to [Rabbi Kit v${{ needs.latest.outputs.version }}](https://github.com/doradsoft/rabbi-kit/releases/tag/v${{ needs.latest.outputs.version }}).
+      - name: Enable auto-merge after site verification
+        if: steps.pr.outputs.pull-request-number != '' && steps.pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SITE: doradsoft/${{ matrix.site }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+          SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: |
+          set -euo pipefail
+          # Without this required check, gh could merge an untested release immediately.
+          gh api "repos/$SITE/rules/branches/main" | jq -e '
+            any(.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[];
+              .context == "verify" and .integration_id == 15368)'
+          pull="repos/$SITE/pulls/$PR"
+          gh api "$pull" | jq -e '
+            .user.login == "rabbi-kit-updates[bot]" and .base.ref == "main"
+            and .head.repo.full_name == env.SITE and .head.ref == "automation/rabbi-kit"
+            and .head.sha == env.SHA and .changed_files == 2 and (.draft | not)'
+          gh api "$pull/files" | jq -e '
+            all(.[]; .status == "modified") and
+            (map(.filename) | sort) == ["package.json", "pnpm-lock.yaml"]'
+          if gh api "$pull" | jq -e '.merged or .auto_merge != null'; then
+            echo "This update is already merged or queued."
+            exit 0
+          fi
+          gh pr merge "$PR" --repo "$SITE" --auto --squash --match-head-commit "$SHA"
