@@ -1,14 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import { ArrowLeft, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { Resource } from "@rabbi-kit/core";
-import { Heading, HebronTitle, Seal } from "./art";
-import { Study } from "./study";
-import { Hills } from "./hebron";
-import { Profile } from "./profile";
 import { Library, Video, videoId } from "./library";
-import type { DirectoryProps, Edition } from "./types";
+import type { Actions, Edition } from "./types";
 
 function Sheet({
   children,
@@ -48,61 +44,27 @@ function Sheet({
   );
 }
 
-function Spread({ editions, urls }: DirectoryProps) {
-  return (
-    <main className="rk spread" dir="rtl">
-      <h1 className="visually-hidden">אתרי הרבנים</h1>
-      {editions.map((edition) => (
-        <a
-          className="cover"
-          key={edition.rabbi.id}
-          data-theme={edition.theme}
-          href={urls[edition.rabbi.id]}
-          aria-label={edition.rabbi.name}
-        >
-          <div className="cover-copy">
-            <div className="signature">
-              <Seal theme={edition.theme} />
-              {edition.book}
-            </div>
-            <h2>
-              <Heading edition={edition} />
-            </h2>
-            <span className="enter">
-              כניסה לאתר <ArrowLeft size={24} aria-hidden />
-            </span>
-          </div>
-          <div className="cover-art">
-            {edition.theme === "study" ? <Study /> : <Hills cover />}
-          </div>
-        </a>
-      ))}
-    </main>
-  );
+export type SiteControls = Actions & { night: boolean; toggle: () => void };
+export interface SiteProps {
+  edition: Edition;
+  defaultNight?: boolean;
+  signature: ReactNode;
+  links: ReactNode;
+  children: (controls: SiteControls) => ReactNode;
 }
 
-function Site({ edition }: { edition: Edition }) {
-  const study = edition.theme === "study";
-  const [night, setNight] = useState(study);
+export function Site({
+  edition,
+  defaultNight = false,
+  signature,
+  links,
+  children,
+}: SiteProps) {
+  const [night, setNight] = useState(defaultNight);
   const [reading, setReading] = useState<Resource>();
   const [menu, setMenu] = useState(false);
   const toggle = () => setNight((v) => !v);
   const toggleLabel = night ? "תאורת יום" : "תאורת לילה";
-  const links = (
-    <>
-      <a href="#top">ראשי</a>
-      {study ? (
-        <a href="#desk">משולחן הרב</a>
-      ) : (
-        <>
-          <a href="#land">ארץ ישראל</a>
-          <a href="#responsa">שו״ת</a>
-        </>
-      )}
-      <a href="#library">{study ? "שיעורים ומאמרים" : "שיעורים"}</a>
-      <a href="#about">על הרב</a>
-    </>
-  );
   const searchBox = useRef<HTMLDialogElement>(null);
   const search = () => {
     searchBox.current?.showModal();
@@ -132,8 +94,7 @@ function Site({ edition }: { edition: Edition }) {
     >
       <header className="mast">
         <a href="#top" className="signature" aria-label={edition.book}>
-          <Seal theme={edition.theme} />
-          {study ? edition.book : <HebronTitle book={edition.book} />}
+          {signature}
         </a>
         <nav aria-label="ראשי">{links}</nav>
         <div className="tools">
@@ -158,12 +119,7 @@ function Site({ edition }: { edition: Edition }) {
           </button>
         </div>
       </header>
-      <Profile
-        edition={edition}
-        open={setReading}
-        toggle={toggle}
-        night={night}
-      />
+      {children({ open: setReading, night, toggle })}
       <dialog
         className="rk-sheet rk-search"
         ref={searchBox}
@@ -199,7 +155,7 @@ function Site({ edition }: { edition: Edition }) {
                 <h2>{reading.title}</h2>
                 <p>{edition.reflection.text}</p>
                 <a href={reading.href} rel="noreferrer" target="_blank">
-                  על פי סקירת הרב יואל קטן לספר ״הגיון לבב״ ↗
+                  {edition.reflection.sourceLabel ?? reading.source}
                 </a>
               </article>
             )
@@ -207,14 +163,5 @@ function Site({ edition }: { edition: Edition }) {
         </Sheet>
       )}
     </div>
-  );
-}
-
-export function Exhibition(props: DirectoryProps) {
-  const edition = props.editions.find((e) => e.rabbi.id === props.current);
-  return edition ? (
-    <Site key={edition.rabbi.id} edition={edition} />
-  ) : (
-    <Spread {...props} />
   );
 }

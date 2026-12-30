@@ -6,13 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @rabbi-kit/site dev",
+    "dev": "pnpm storybook",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "release": "pnpm --filter @rabbi-kit/site release",
+    "test": "turbo run test && node --test scripts/upgrade-site.test.mjs",
+    "release": "pnpm pack:kit",
     "storybook": "pnpm --filter @rabbi-kit/docs dev",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "pack:kit": "node scripts/pack.mjs",
+    "assemble": "pnpm --filter @rabbi-kit/directory assemble"
   },
   "devDependencies": {
     "prettier": "3.10.3",

@@ -1,24 +1,8 @@
 {
-  "name": "@rabbi-kit/site",
+  "name": "@rabbi-kit/directory",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/check-export.mjs",
-    "release": "cross-env RABBI_DOMAINS=1 pnpm build && node scripts/export-hosts.mjs",
-    "typecheck": "tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "@rabbi-kit/core": "workspace:*",
-    "@rabbi-kit/react": "workspace:*",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "next": "16.5.3"
-  },
-  "devDependencies": {
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "typescript": "6.0.3",
-    "@types/node": "24.19.5",
-    "cross-env": "10.1.0"
+    "assemble": "node scripts/assemble.mjs"
   }
 }

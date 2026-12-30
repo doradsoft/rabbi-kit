@@ -1,0 +1,95 @@
+name: Propose site upgrades
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify-sites
+  cancel-in-progress: false
+
+jobs:
+  latest:
+    if: >-
+      github.repository == 'doradsoft/rabbi-kit' &&
+      vars.RABBI_KIT_APP_CLIENT_ID != '' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && !github.event.release.prerelease))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/upgrade-site.mjs latest
+
+  propose:
+    needs: latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [barhaim.harav.fans, lior.harav.fans]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.RABBI_KIT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RABBI_KIT_APP_PRIVATE_KEY }}
+          owner: doradsoft
+          repositories: ${{ matrix.site }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: doradsoft/${{ matrix.site }}
+          token: ${{ steps.app.outputs.token }}
+          ref: main
+          path: consumer
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+      - id: upgrade
+        env:
+          KIT_VERSION: ${{ needs.latest.outputs.version }}
+        run: node scripts/upgrade-site.mjs update
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        if: steps.upgrade.outputs.changed == 'true'
+        with:
+          token: ${{ steps.app.outputs.token }}
+          path: consumer
+          base: main
+          branch: automation/rabbi-kit
+          add-paths: |
+            package.json
+            pnpm-lock.yaml
+          title: Update Rabbi Kit to v${{ needs.latest.outputs.version }}
+          commit-message: Update Rabbi Kit to v${{ needs.latest.outputs.version }}
+          body: |
+            Updates the pinned React package and lockfile to [Rabbi Kit v${{ needs.latest.outputs.version }}](https://github.com/doradsoft/rabbi-kit/releases/tag/v${{ needs.latest.outputs.version }}).

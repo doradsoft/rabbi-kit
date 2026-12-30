@@ -1,18 +1,14 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import manifest from "../../../infra/nginx/tenants.json" with { type: "json" };
 
-export const sites = [
-  { id: "_hub", host: manifest.rootDomain },
-  ...manifest.tenants,
-];
+export const hub = { id: "_hub", host: manifest.rootDomain };
 
-export function checkExport(site, root = "out") {
-  const hub = site.id === "_hub";
-  const tenants = hub ? manifest.tenants : [site];
-  const slug = root === "out" && !hub ? site.id : "";
-  const domains = root !== "out" || process.env.RABBI_DOMAINS === "1";
+export function checkExport(site, root, preview) {
+  const directory = site.id === hub.id;
+  const tenants = directory ? manifest.tenants : [site];
+  const slug = preview && !directory ? site.id : "";
   const file = join(root, slug, "index.html");
   const html = readFileSync(file, "utf8");
   const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -55,30 +51,53 @@ export function checkExport(site, root = "out") {
     (match) => match[1],
   );
   const search = /<input\b[^>]*\s(?:role="searchbox"|type="search")/i;
-  const scenes = { barhaim: "study", lior: "hills" };
-  for (const { id } of tenants) {
-    assert(
-      body.includes(`class="${scenes[id]}"`),
-      `${file}: missing ${id} scene`,
+  if (directory) {
+    assert.doesNotMatch(html, /<script\b/i, file);
+    assert.equal(links.length, tenants.length, file);
+    assert.equal(
+      body.match(/class="cover-art"/g)?.length,
+      tenants.length,
+      file,
     );
-  }
-  if (hub) {
+    const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+    assert.equal(new Set(ids).size, ids.length, `${file}: duplicate SVG IDs`);
+    for (const [, ref] of body.matchAll(/(?:url\(#|href="#)([^")]+)/g))
+      assert(ids.includes(ref), `${file}: missing SVG ID ${ref}`);
     assert.doesNotMatch(body, /\/figures\//, file);
+    if (preview) {
+      const portraits = tenants.map(({ id }) =>
+        readFileSync(join(root, "figures", id + ".webp")),
+      );
+      for (const [i, photo] of portraits.entries()) {
+        assert(photo.length, `${file}: empty portrait for ${tenants[i].id}`);
+        assert(
+          !portraits.slice(0, i).some((other) => photo.equals(other)),
+          `${file}: duplicate portrait for ${tenants[i].id}`,
+        );
+      }
+    }
     assert.doesNotMatch(
       body,
       /<(?:button|input|search)\b|role="search(?:box)?"/i,
       file,
     );
     for (const { id, host } of tenants) {
-      const href = domains ? `https://${host}/` : `/${id}/`;
+      const href = preview ? `/${id}/` : `https://${host}/`;
       assert(links.includes(href), `${file}: missing link to ${href}`);
     }
   } else {
+    assert.match(body, /class="scene"/, `${file}: missing scene`);
     assert.match(body, search, `${file}: missing library search`);
     assert(
       body.includes(`href="/figures/${site.id}.webp"`),
       `${file}: missing portrait`,
     );
+    assert(!existsSync(join(root, slug, "cover")), `${file}: exposed cover`);
+    const portrait = site.id + ".webp";
+    if (!preview)
+      assert.deepEqual(readdirSync(join(root, "figures")), [portrait], file);
+    for (const [, image] of html.matchAll(/\/figures\/([\w.-]+)/g))
+      assert.equal(image, portrait, `${file}: foreign portrait`);
     const main = body.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
     const finder =
       body.match(/<dialog\b[^>]*rk-search[^>]*>[\s\S]*?<\/dialog>/)?.[0] ?? "";
@@ -105,7 +124,19 @@ export function checkExport(site, root = "out") {
     html.includes(`rel="canonical" href="https://${site.host}/"`),
     `${file}: wrong canonical URL`,
   );
-  if (root !== "out") {
+  if (!preview) {
+    assert(
+      readFileSync(join(root, "robots.txt"), "utf8").includes(
+        `https://${site.host}/sitemap.xml`,
+      ),
+      file,
+    );
+    assert(
+      readFileSync(join(root, "sitemap.xml"), "utf8").includes(
+        `https://${site.host}/`,
+      ),
+      file,
+    );
     for (const { id } of manifest.tenants)
       assert(
         !existsSync(join(root, id, "index.html")),
@@ -119,10 +150,25 @@ export function checkExport(site, root = "out") {
     const path = new URL(url, "https://localhost").pathname;
     const target = join(root, path, path.endsWith("/") ? "index.html" : "");
     assert(existsSync(target), `${file}: missing target ${url}`);
+    if (directory && path.endsWith(".css")) {
+      const css = readFileSync(target, "utf8");
+      for (const [, asset] of css.matchAll(/url\(["']?([^'")\s]+)/g)) {
+        if (asset.startsWith("#") || asset.startsWith("data:")) continue;
+        const resource = new URL(asset, `https://localhost${path}`);
+        assert.equal(resource.origin, "https://localhost", target);
+        assert(
+          existsSync(join(root, resource.pathname)),
+          `${target}: missing ${asset}`,
+        );
+      }
+    }
   }
 }
 
 if (import.meta.main) {
-  for (const site of sites) checkExport(site);
+  for (const site of [hub, ...manifest.tenants]) {
+    checkExport(site, "out", true);
+    checkExport(site, join("dist", site.id), false);
+  }
   console.log("Verified Hebrew static pages for all sites.");
 }

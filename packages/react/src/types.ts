@@ -1,20 +1,11 @@
 import type { Rabbi, Resource } from "@rabbi-kit/core";
 export interface Edition {
   rabbi: Rabbi;
-  theme: "study" | "hebron";
+  theme: string;
   features: [string, ...string[]];
-  chapters?: { title: string; pages: [string, string] }[];
-  campusFilm?: Resource;
-  seasons?: string[];
-  letter?: { text: string; href: string };
-  reflection?: { text: string; reference: string };
+  searchPlaceholder?: string;
+  reflection?: { text: string; reference: string; sourceLabel?: string };
   book: string;
-  bioHref: string;
-}
-export interface DirectoryProps {
-  editions: [Edition, Edition];
-  urls: Record<string, string>;
-  current?: string;
 }
 export const labels = {
   read: "מאמרים",

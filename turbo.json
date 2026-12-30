@@ -7,18 +7,7 @@
     },
     "@rabbi-kit/docs#build": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/apps/site/catalog.ts",
-        "$TURBO_ROOT$/apps/site/public/**"
-      ],
       "outputs": ["storybook-static/**"]
-    },
-    "@rabbi-kit/site#build": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/infra/nginx/tenants.json"],
-      "outputs": ["out/**"],
-      "env": ["RABBI_DOMAINS"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

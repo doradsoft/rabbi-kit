@@ -1,0 +1,15 @@
+.rk[data-theme="demo"] {
+  --bold: 700;
+  --display: var(--book);
+  --accent: #ad553c;
+  --tint: #854030;
+  --base: #fff;
+  --text: #251a28;
+  --ink: var(--text);
+  --paper: var(--base);
+}
+.rk[data-theme="demo"][data-night="true"] {
+  --base: #171c35;
+  --text: #fff4dc;
+  --tint: #ffcc83;
+}
