@@ -7,7 +7,7 @@ import { Heading, Seal } from "./art";
 import { Study } from "./study";
 import { Hills } from "./hebron";
 import { Profile } from "./profile";
-import { Video, videoId } from "./library";
+import { Library, Video, videoId } from "./library";
 import type { DirectoryProps, Edition } from "./types";
 
 function Sheet({
@@ -99,13 +99,14 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
           <a href="#responsa">שו״ת</a>
         </>
       )}
-      <a href="#library">שיעורים ומאמרים</a>
+      <a href="#library">{study ? "שיעורים ומאמרים" : "שיעורים"}</a>
       <a href="#about">על הרב</a>
     </>
   );
+  const searchBox = useRef<HTMLDialogElement>(null);
   const search = () => {
-    document.getElementById("library")?.scrollIntoView();
-    document.getElementById("search")?.focus({ preventScroll: true });
+    searchBox.current?.showModal();
+    searchBox.current?.querySelector("input")?.focus();
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -136,7 +137,12 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
         </a>
         <nav aria-label="ראשי">{links}</nav>
         <div className="tools">
-          <button onClick={search} aria-label="חיפוש">
+          <button
+            onClick={search}
+            aria-label="חיפוש"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+k Meta+k"
+          >
             <Search />
           </button>
           <button aria-label={toggleLabel} title={toggleLabel} onClick={toggle}>
@@ -162,6 +168,25 @@ function Site({ edition, hub }: { edition: Edition; hub: string }) {
         <a href={hub}>לכל הרבנים ←</a>
         <a href="#top">לראש העמוד ↑</a>
       </footer>
+      <dialog
+        className="rk-sheet rk-search"
+        ref={searchBox}
+        aria-label="חיפוש בבית המדרש"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) searchBox.current?.close();
+        }}
+      >
+        <div className="rk-sheet-body">
+          <button
+            className="rk-close"
+            onClick={() => searchBox.current?.close()}
+            aria-label="סגירה"
+          >
+            <X />
+          </button>
+          <Library edition={edition} open={setReading} />
+        </div>
+      </dialog>
       {menu && (
         <Sheet title="תפריט" close={() => setMenu(false)}>
           <nav onClick={() => setMenu(false)}>

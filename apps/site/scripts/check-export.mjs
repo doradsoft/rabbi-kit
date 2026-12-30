@@ -63,6 +63,7 @@ export function checkExport(site, root = "out") {
     );
   }
   if (hub) {
+    assert.doesNotMatch(body, /\/figures\//, file);
     assert.doesNotMatch(
       body,
       /<(?:button|input|search)\b|role="search(?:box)?"/i,
@@ -74,6 +75,23 @@ export function checkExport(site, root = "out") {
     }
   } else {
     assert.match(body, search, `${file}: missing library search`);
+    assert(
+      body.includes(`href="/figures/${site.id}.webp"`),
+      `${file}: missing portrait`,
+    );
+    const main = body.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+    const finder =
+      body.match(/<dialog\b[^>]*rk-search[^>]*>[\s\S]*?<\/dialog>/)?.[0] ?? "";
+    const resources = Array.from(
+      finder.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi),
+    );
+    assert(resources.length, `${file}: empty catalog`);
+    for (const [, href] of resources)
+      assert(
+        main.includes(`href="${href}"`),
+        `${file}: only accessible via search: ${href}`,
+      );
+    assert.doesNotMatch(main, /rk-results|type="search"/, file);
     const href = domains ? `https://${manifest.rootDomain}/` : "/";
     assert(links.includes(href), `${file}: missing link to hub`);
   }

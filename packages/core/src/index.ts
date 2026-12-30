@@ -10,6 +10,9 @@ export const resourceSchema = z.object({
   section: z.enum(["oc", "yd", "eh", "cm"]).optional(),
   source: text,
   keywords: text.optional(),
+  reference: text.optional(),
+  context: text.optional(),
+  excerpt: text.optional(),
 });
 export type Resource = z.infer<typeof resourceSchema>;
 

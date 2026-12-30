@@ -400,15 +400,31 @@ export function Hills({ cover = false }: { cover?: boolean }) {
         <Cypress x={1366} y={620} size={1.35} />
         <Cypress x={1439} y={634} size={2.3} />
       </g>
-      <g
-        transform={
-          cover
-            ? "translate(156 232) scale(.75)"
-            : "translate(96 120) scale(.94)"
-        }
-      >
-        <Lior />
-      </g>
+      {cover ? (
+        <g transform="translate(156 232) scale(.75)">
+          <Lior />
+        </g>
+      ) : (
+        <g transform="translate(482 94) scale(.382)">
+          <image
+            href="/figures/lior.webp"
+            width="1086"
+            height="1448"
+            transform="scale(-1 1)"
+          />
+          <g
+            transform="matrix(1 -.19 .19 1 -540 985)"
+            fill="#ffe39b"
+            textAnchor="middle"
+            fontFamily="var(--book)"
+            fontWeight="780"
+            fontSize="39"
+          >
+            <text>תלמוד</text>
+            <text y="38">בבלי</text>
+          </g>
+        </g>
+      )}
       <path
         d="M0 569Q215 652 399 629T790 670Q995 691 1150 642T1440 574V760H0Z"
         fill="var(--deep)"
