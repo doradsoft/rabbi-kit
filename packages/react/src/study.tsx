@@ -282,7 +282,101 @@ function Book() {
   );
 }
 
-export function Study() {
+// The paired triplets of glass panels and the diagonal wood inlay at Machon Lev.
+function StudyHall() {
+  return (
+    <g>
+      <path d="M134 24H609V489H134Z" fill="#67433e" />
+      <path d="M159 24H611v18H159zM159 331H611v13H159z" fill="#92604b" />
+      <path d="M159 24H611M159 334H611" stroke="#c98c59" strokeWidth="4" />
+      <path d="M167 344h442v145H167z" fill="#905641" />
+      <path
+        d="M240 344L167 469v20h23l72-145M406 489l151-145h28L450 489M522 489l87-68v27l-48 41"
+        fill="#623c3a"
+      />
+      {Array.from({ length: 6 }, (_, i) => (
+        <g
+          key={i}
+          transform={`translate(${186 + 65 * i + (i > 2 ? 25 : 0)} 54)`}
+        >
+          <rect
+            width="52"
+            height="255"
+            fill="var(--sky)"
+            stroke="#372c39"
+            strokeWidth="8"
+          />
+          <g stroke="#22233b" strokeWidth="2" fill="none">
+            <path d="M0 19L52 57V0H26Z" fill={i % 2 ? "#297980" : "#823f53"} />
+            <path d="M0 110L52 50V100L0 151Z" fill="#317482" />
+            <path d="M0 119Q52 126 52 170V200L0 164Z" fill="#ad5948" />
+            <path d="M0 236L52 154V255H19Z" fill="#506493" />
+            <circle
+              cx={i % 2 ? 20 : 32}
+              cy={i % 2 ? 54 : 98}
+              r="13"
+              fill="#e59b4e"
+            />
+            <path d="M26 0V255M0 84H52M0 170H52M0 19L52 80M0 196L52 246" />
+          </g>
+          <path
+            className="day-sky"
+            d="M0 0h52v255H0z"
+            fill="#ffe891"
+            fillOpacity=".32"
+            style={{ mixBlendMode: "screen" }}
+          />
+          <path d="M-7 261h66" stroke="#b17f54" strokeWidth="4" />
+        </g>
+      ))}
+      <path d="M376 42h37v289h-37z" fill="#b4815b" />
+      <path d="M376 42h12v289h-12z" fill="#865147" />
+      <path d="M611 22v467" stroke="#563849" strokeWidth="14" />
+    </g>
+  );
+}
+
+function StudyBooks() {
+  return (
+    <g
+      transform="translate(0 411)"
+      textAnchor="middle"
+      fontFamily="var(--book)"
+      fontWeight="750"
+      fontSize="21"
+    >
+      {(
+        [
+          ["תלמוד בבלי", "#612a32", 187, 77],
+          ["מדרש רבה", "#193e53", 164, 37],
+          ["מי השילוח", "#214b45", 173, 0],
+        ] as const
+      ).map(([name, color, width, y]) => (
+        <g key={name} transform={`translate(-6 ${y})`}>
+          <rect
+            width={width}
+            height={40}
+            rx="5"
+            fill={color}
+            stroke="#251f2e"
+            strokeWidth="2"
+          />
+          <path
+            d={`M0 4H${width - 4} M0 35H${width - 4} M19 2v36m4-36v36 M${width - 20} 2v36m4-36v36`}
+            stroke="#d8a261"
+            strokeWidth="1.5"
+          />
+          <path d={`M0 30H${width}v7H0Z`} fill="#000" opacity=".14" />
+          <text x={width / 2 + 1} y="26" fill="#ffdc94">
+            {name}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function Study({ profile = false }: { profile?: boolean }) {
   const id = useId();
   return (
     <svg className="study" viewBox="0 0 820 600" aria-hidden="true">
@@ -296,7 +390,7 @@ export function Study() {
           <stop offset="1" stopColor="#ffe59c" stopOpacity=".1" />
         </linearGradient>
       </defs>
-      <WindowScene />
+      {profile ? <StudyHall /> : <WindowScene />}
       <Bookshelf />
       <path d="M0 489H659L792 568H0Z" fill="#a85e3c" />
       <path d="M0 504h680l64 39H0z" fill="#bb7546" />
@@ -310,7 +404,17 @@ export function Study() {
         fill="#623038"
         opacity=".65"
       />
-      <Teacher />
+      {profile ? (
+        <image
+          href="/figures/barhaim.webp"
+          x="116"
+          y="43"
+          width="366"
+          height="458"
+        />
+      ) : (
+        <Teacher />
+      )}
       <g className="lamp">
         <ellipse cx="615" cy="500" rx="72" ry="14" fill="#73403a" />
         <path
@@ -369,25 +473,29 @@ export function Study() {
         </g>
       </g>
       <Book />
-      <g transform="translate(-14 430)">
-        {(
-          [
-            ["#713845", 65, 182],
-            ["#205152", 31, 156],
-            ["#964534", 0, 171],
-          ] as const
-        ).map(([color, y, w], i) => (
-          <g key={i} transform={`translate(0 ${y})`}>
-            <rect width={w} height="33" rx="4" fill={color} />
-            <path d={`M${w - 11} 5H36v23h${w - 47}z`} fill="#e9bd7c" />
-            <path
-              stroke="#ac7144"
-              strokeWidth="2"
-              d={`M39 13h${w - 52}M39 20h${w - 52}`}
-            />
-          </g>
-        ))}
-      </g>
+      {profile ? (
+        <StudyBooks />
+      ) : (
+        <g transform="translate(-14 430)">
+          {(
+            [
+              ["#713845", 65, 182],
+              ["#205152", 31, 156],
+              ["#964534", 0, 171],
+            ] as const
+          ).map(([color, y, w], i) => (
+            <g key={i} transform={`translate(0 ${y})`}>
+              <rect width={w} height="33" rx="4" fill={color} />
+              <path d={`M${w - 11} 5H36v23h${w - 47}z`} fill="#e9bd7c" />
+              <path
+                stroke="#ac7144"
+                strokeWidth="2"
+                d={`M39 13h${w - 52}M39 20h${w - 52}`}
+              />
+            </g>
+          ))}
+        </g>
+      )}
       <g transform="translate(660 460)">
         <ellipse cx="27" cy="74" rx="54" ry="8" fill="#744238" />
         <path

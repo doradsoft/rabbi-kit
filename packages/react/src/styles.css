@@ -4,6 +4,7 @@
 @import "./cover.css";
 @import "./profile.css";
 @import "./library.css";
+@import "./readers.css";
 
 .rk {
   --book: "Frank Ruhl Libre Variable", serif;

@@ -4,10 +4,23 @@ import type { Edition } from "@rabbi-kit/react";
 export const editions: [Edition, Edition] = [
   {
     theme: "study",
-    features: ["balak", "hanukkah-5787", "kiddush"],
+    features: ["balak"],
+    chapters: [
+      { title: "בבא בתרא", pages: ["synagogue", "protection"] },
+      { title: "סנהדרין ופסחים", pages: ["sanhedrin", "kiddush"] },
+      { title: "ימים נוראים", pages: ["rosh-hashanah", "confession"] },
+      { title: "חנוכה", pages: ["eighth-candle", "hanukkah-5787"] },
+    ],
+    campusFilm: {
+      id: "campus",
+      title: "בית המדרש במכון לב",
+      format: "watch",
+      href: "https://www.youtube.com/watch?v=5_2G7LjbjgM",
+      source: "המרכז האקדמי לב",
+    },
     reflection: {
-      reference: "פרשת בלק  ·  במדבר כ״ג, כ״א",
-      text: "בלעם בא לחפש פגם בישראל, ומפיו יצאו המילים ״לא הביט אָוֶן ביעקב״. הרב בר חיים שואל מה השבח לישראל בכך שהקב״ה מוחל להם. התשובה טמונה במבט עצמו. בלעם חיפש על מה לקטרג, ונאלץ לתאר איך הקב״ה מביט בישראל כאב רחמן המביט בבנו.",
+      reference: "פרשת בלק, במדבר כ״ג, כ״א",
+      text: "״לֹא הִבִּיט אָוֶן בְּיַעֲקֹב״. רש״י מפרש שהקב״ה אינו מדקדק בחטאיהם של ישראל. אם כך, שואל הרב בר חיים, מה שבח יש כאן לישראל? בלעם, שכל דרכו לחפש במה לקטרג, נאלץ להודות שהקב״ה בחר להביט בישראל כאב רחמן המביט בבנו.",
     },
     book: "הגיון לבב",
     bioHref:
@@ -28,6 +41,7 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "hanukkah-5787",
+          reference: "פתח תקווה, כסלו תשפ״ז",
           title: "שיחה לחנוכה בכנס בוגרי מכון לב",
           format: "watch",
           href: "https://www.youtube.com/watch?v=uLP0ruyX1xQ",
@@ -36,6 +50,7 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "confession",
+          reference: "תשרי תשפ״ז",
           title: "הווידוי וי״ג מידות ביום הכיפורים",
           format: "watch",
           href: "https://www.youtube.com/watch?v=7auYaKA_6FA",
@@ -44,6 +59,7 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "rosh-hashanah",
+          reference: "אלול תשפ״ג",
           title: "שיחה לקראת ראש השנה",
           format: "watch",
           href: "https://www.youtube.com/watch?v=DOSW2oXg2j8",
@@ -52,6 +68,7 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "eighth-candle",
+          reference: "כנס הבוגרים, תשפ״ג",
           title: "נר שמיני של חנוכה",
           format: "watch",
           href: "https://www.youtube.com/watch?v=Q05a23oI7YY",
@@ -60,6 +77,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "kiddush",
+          reference: "פסחים ק׳",
+          context: "קובץ חידושי תורה ב׳, תשמ״ט",
           title: "בירורי הלכה בענייני קידוש",
           format: "read",
           href: "https://asif.co.il/wpfb-file/ברורי-הלכה-בעניני-קדוש/",
@@ -68,6 +87,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "synagogue",
+          reference: "בבא בתרא ג׳",
+          context: "קובץ חידושי תורה ג׳, תשנ״ב",
           title: "סתירת ובניין בית כנסת",
           format: "read",
           href: "https://asif.co.il/wpfb-file/סתירת-ובנין-בית-כנסת/",
@@ -76,6 +97,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "protection",
+          reference: "בבא בתרא ז׳",
+          context: "קובץ חידושי תורה ד׳, תשס״ג",
           title: "רבנן אינן זקוקים לשמירה – האמנם וכיצד?",
           format: "read",
           href: "https://asif.co.il/wpfb-file/רבנן-אינן-זקוקים-לשמירה-האמנם-וכיצד/",
@@ -84,6 +107,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "sanhedrin",
+          reference: "סנהדרין ע״ח",
+          context: "קובץ חידושי תורה א׳, תשמ״ד",
           title: "בסוגיית ״דאמדוהו למיתה״",
           format: "read",
           href: "https://asif.co.il/wpfb-file/בסוגיא-דאמדוהו-למיתה/",
@@ -95,8 +120,9 @@ export const editions: [Edition, Edition] = [
   },
   {
     theme: "hebron",
-    features: ["land-settlement", "land-torah", "land-tel-aviv"],
+    features: ["land-settlement", "land-tel-aviv", "land-torah"],
     book: "דבר חברון",
+    seasons: ["toldot", "purim", "seder", "blessings"],
     bioHref: "https://www.rabanim.org/crew",
     rabbi: rabbiSchema.parse({
       id: "lior",
@@ -106,6 +132,9 @@ export const editions: [Edition, Edition] = [
       resources: [
         {
           id: "land-settlement",
+          reference: "הפרחת השממה",
+          excerpt:
+            "בארץ ישראל, אפילו יש לאדם פרנסה, בפעולת הבניין עצמה יש מצווה.",
           title: "מצוות יישוב ארץ ישראל וכיבושה",
           format: "read",
           href: "https://www.yeshiva.org.il/midrash/11261",
@@ -115,6 +144,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "land-torah",
+          reference: "לימוד תורה",
+          context: "שיחה בישיבת רועה ישראל, יצהר",
           title: "חיזוק לומדי התורה ומצוות יישוב ארץ ישראל",
           format: "watch",
           href: "https://www.youtube.com/watch?v=V4L-OM2u8hs",
@@ -123,6 +154,9 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "land-tel-aviv",
+          reference: "מגורים בעיר",
+          excerpt:
+            "בארץ מקיימים מצוות ישוב הארץ בכל מקום בגבול כיבוש עולי מצרים, גם בעיר מיושבת וגדולה.",
           title: "האם מקיימים מצוות יישוב הארץ גם בתל אביב?",
           format: "qa",
           href: "https://www.yeshiva.org.il/ask/54743",
@@ -164,6 +198,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "shabbat-breakfast",
+          excerpt:
+            "לכן מותר לך לטעום משהו לפני התפילה אם קשה לך להתרכז בתפילה בלי זה, אבל לא לקדש כי עוד לא התפללת.",
           title: "האם מותר לטעום לפני שחרית בשבת?",
           format: "qa",
           section: "oc",
@@ -173,6 +209,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "utensils",
+          excerpt:
+            "פותחן - לא חייב טבילה היות ואינו נוגע באוכל. קולפן - חייב טבילה, שהרי נוגע באוכל.",
           title: "האם קולפן ופותחן קופסאות טעונים טבילה?",
           format: "qa",
           section: "yd",
@@ -182,6 +220,8 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "ring",
+          excerpt:
+            "מעיקר הדין אין הבדל אם הטבעת היא מכסף, זהב או מכל מתכת אחרת.",
           title: "טבעת קידושין מזהב או מכסף?",
           format: "qa",
           section: "eh",
@@ -191,6 +231,10 @@ export const editions: [Edition, Edition] = [
         },
         {
           id: "lost-property",
+          context:
+            "אישה מצאה משקפי שמש של נשים בשירותי נשים. חודש לאחר שתלתה מודעה נפטרה מהם. כעבור חודש נוסף התקשר גבר שטען שהם שלו.",
+          excerpt:
+            "לא צריך להחזיר לו שלא נראה שזה שלו, והיית בסדר כשחיכית זמן סביר ואז נפטרת מהם.",
           title: "השבת אבדה כשזהות הבעלים מוטלת בספק",
           format: "qa",
           section: "cm",

@@ -1,27 +1,14 @@
-.rk-library {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 6vw var(--page);
-}
-.shelf {
-  max-width: 1150px;
-  margin: auto;
-}
-.shelf-head,
 .rk-field,
 .rk-filters,
-.rk-results a,
 .rk-close {
   display: flex;
   align-items: center;
   gap: 1em;
 }
-.shelf-head {
-  justify-content: space-between;
-}
 .rk-field {
   border-bottom: 1px solid currentColor;
-  width: min(36%, 330px);
+  width: 100%;
+  margin-top: 1.2em;
   gap: 10px;
   padding-bottom: 4px;
 }
@@ -58,48 +45,29 @@
 .rk-filters button[aria-pressed="true"] {
   border-color: var(--accent);
 }
+
+.rk-search {
+  height: min(700px, 87svh);
+}
 .rk-results {
   list-style: none;
-  border-bottom: 1px solid #86828a70;
 }
 .rk-results a {
-  border-top: 1px solid #86828a70;
-  min-height: 78px;
-  font-size: clamp(18px, 1.4vw, 25px);
-  font-weight: 540;
-  padding: 16px 0;
-  gap: 0.8em;
+  display: block;
+  margin-bottom: 1.4em;
+  font: 660 24px/1.15 var(--book);
 }
-.rk-results span {
-  flex: 1;
+.rk-results small {
+  font:
+    450 15px/1.5 "Heebo Variable",
+    sans-serif;
+  margin-top: 4px;
+  opacity: 0.78;
 }
 .rk-results a:hover span {
   text-decoration: underline;
-  text-underline-offset: 5px;
   text-decoration-thickness: 1px;
-}
-.rk-results a:hover svg:last-child {
-  translate: -3px -2px;
-}
-.rk-results small {
-  font-size: 0.79em;
-  font-weight: 420;
-  opacity: 0.85;
-}
-.rk-results svg:last-child {
-  transition: translate 0.2s;
-}
-.rk-results svg:first-child {
-  color: var(--tint);
-}
-[data-theme="study"] .rk-library .rk-results svg:first-child {
-  color: currentColor;
-}
-:is(.crossing, .land) .rk-results small {
-  display: none;
-}
-:is(.crossing, .land) .rk-results svg:first-child {
-  color: #ffcb7b;
+  text-underline-offset: 4px;
 }
 .rk-empty {
   text-align: center;
@@ -165,31 +133,15 @@ body:has(.rk-sheet[open]) {
   width: 100%;
   margin-block: 20px;
 }
+
 @media (max-width: 760px) {
-  .rk-library {
-    padding: 50px var(--page);
-  }
-  .shelf-head {
-    display: block;
-  }
-  .rk-field {
-    width: 100%;
-    margin-top: 20px;
+  .rk-results a {
+    font-size: 21px;
   }
   .rk-filters {
     gap: 14px;
     font-size: 16px;
     flex-wrap: wrap;
-  }
-  .rk-results a {
-    gap: 12px;
-    font-size: 17px;
-  }
-  .rk-results small {
-    display: none;
-  }
-  .rk-results svg:first-child {
-    width: 22px;
   }
   .rk-sheet article a {
     font-size: 16px;

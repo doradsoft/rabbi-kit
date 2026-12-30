@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { checkExport, sites } from "./check-export.mjs";
 
 // Retain Next's per-route payloads alongside their HTML. Native links already
@@ -27,6 +27,9 @@ for (const site of sites) {
     filter(path) {
       const name = relative("out", path);
       if (routes.has(name)) return false;
+      if (name === "figures") return Boolean(slug);
+      if (dirname(name) === "figures")
+        return name === join("figures", id + ".webp");
       return !slug || !/^(?:index\.|__next)/.test(name);
     },
   });
