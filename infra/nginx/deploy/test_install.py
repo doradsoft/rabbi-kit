@@ -125,6 +125,7 @@ class InstallTest(unittest.TestCase):
                 (self.current / "release.txt").read_text(), "a" * 40 + "\n"
             )
             self.assertTrue((self.current / "figures/barhaim.webp").is_file())
+            self.assertFalse((self.current / "deployment.txt").exists())
             seen.append(self.current.resolve())
             return True
 
@@ -133,6 +134,16 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(self.current.resolve(), expected)
         self.assertIn(expected, seen)
         self.assertEqual((self.initial / "index.html").read_text(), "original")
+
+    def test_same_commit_republished_requires_new_verified_receipt(self):
+        self.deploy("web-1234.1")
+        marker = self.current / "deployment.txt"
+        self.assertEqual(marker.read_text(), "web-1234.1\n")
+        with self.assertRaises(ValueError):
+            self.deploy("web-1234.2", probe=lambda: False)
+        self.assertEqual(marker.read_text(), "web-1234.1\n")
+        self.deploy("web-1234.3")
+        self.assertEqual(marker.read_text(), "web-1234.3\n")
 
     def test_lior_release(self):
         root = self.root.with_name("lior")

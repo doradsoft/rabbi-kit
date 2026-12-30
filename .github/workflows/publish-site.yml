@@ -67,10 +67,11 @@ jobs:
             --instance-ids "$INSTANCE" --timeout-seconds 60 \
             --parameters "Release=$RELEASE,Commit=$GITHUB_SHA,Sha256=$digest" \
             --query Command.CommandId --output text
-          # Access to command output on other hosts is deliberately unnecessary.
+          # A retry can have the same SHA as the live site. Wait for this
+          # attempt's receipt before checking the public bytes or deleting the archive.
           for attempt in {1..70}; do
-            if [[ "$(curl -fsS --max-time 5 "https://$HOST/release.txt" || true)" == "$GITHUB_SHA" ]]; then
-              for file in index.html "figures/$tenant.webp"; do
+            if [[ "$(curl -fs --max-time 5 "https://$HOST/deployment.txt" || true)" == "$RELEASE" ]]; then
+              for file in release.txt index.html "figures/$tenant.webp"; do
                 path=$file
                 if [[ "$path" == index.html ]]; then path=''; fi
                 curl -fsS --retry 3 --max-time 15 "https://$HOST/$path" -o received
